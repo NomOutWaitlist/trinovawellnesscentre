@@ -28,7 +28,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateToBook }) => {
             Multidisciplinary Directory
           </span>
           <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-[#0033A0] tracking-tight">
-            Eight practitioners. <span className="text-[#006837]">One team.</span>
+            {PRACTITIONERS.length} practitioners. <span className="text-[#006837]">One team.</span>
           </h1>
           <p className="text-base text-slate-500 mt-3 max-w-xl mx-auto font-normal">
             Doctors and therapists who confer in weekly clinical rounds to keep your recovery on track.
@@ -144,7 +144,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateToBook }) => {
                   {practitioner.name}
                 </h4>
                 <div className="text-xs font-bold text-slate-400 mb-2">
-                  {practitioner.credentials} · {practitioner.role}
+                  {practitioner.credentials ? `${practitioner.credentials} · ` : ''}{practitioner.role}
                 </div>
 
                 <p className="text-xs text-slate-600 leading-relaxed mb-4">

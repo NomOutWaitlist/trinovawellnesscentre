@@ -6,6 +6,7 @@ import { CLINIC_INFO } from '../data/clinicData';
 import { TrinovaLogo } from '../components/TrinovaLogo';
 import { saveTriageBooking } from '../utils/storage';
 import { sendBookingEmails } from '@/lib/booking-email.functions';
+import yvonnePhoto from '@/assets/yvonne-farquharson.png.asset.json';
 
 /*
  * Paid-ads landing page for osteopathy (Meta campaign).
@@ -17,7 +18,7 @@ import { sendBookingEmails } from '@/lib/booking-email.functions';
 const INSURERS = ['Sun Life', 'Manulife', 'Canada Life', 'Green Shield', 'Blue Cross', 'Other provider', 'Not sure', 'No insurance'];
 const TIMES = ['Morning (9am - 12pm)', 'Afternoon (12pm - 4pm)', 'Evening (4pm - 7:30pm)'] as const;
 
-// Yvonne's profile text was supplied by the clinic. No photo is on file yet, so initials are shown.
+// Yvonne's profile text and photo were supplied by the clinic.
 // Google reviews summary. Update rating/count from the live Google Business Profile before launch
 // (rating 4.8 confirmed by Sid on 2026-12-01; review count still needs checking). Set `url` to the profile's review link.
 const GOOGLE_REVIEWS = {
@@ -55,7 +56,7 @@ const osteopath = {
   firstName: 'Yvonne',
   credentials: 'Diploma in Manual Osteopathy',
   role: 'Osteopathic Manual Practitioner',
-  imageUrl: '' as string,
+  imageUrl: yvonnePhoto.url,
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -303,7 +304,7 @@ export const OsteopathyLandingPage: React.FC = () => {
             <p className="text-xs font-bold uppercase tracking-wider text-leaf-green">Meet your osteopath</p>
             <div className="flex items-center gap-4 mt-4">
               {osteopath.imageUrl
-                ? <img src={osteopath.imageUrl} alt={osteopath.name} width={88} height={88} className="rounded-full object-cover border-2 border-white ring-2 ring-trinova-blue-light" style={{ width: 88, height: 88 }} />
+                ? <img src={osteopath.imageUrl} alt={osteopath.name} width={88} height={88} className="w-22 h-22 shrink-0 rounded-full object-cover border-2 border-white ring-2 ring-trinova-blue-light" />
                 : <div aria-hidden="true" className="rounded-full bg-trinova-blue text-white font-heading font-bold text-2xl flex items-center justify-center shrink-0 ring-2 ring-trinova-blue-light" style={{ width: 88, height: 88 }}>YF</div>}
               <div>
                 <h3 className="font-heading text-xl font-semibold text-trinova-blue">{osteopath.name}</h3>

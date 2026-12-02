@@ -14,3 +14,8 @@
 - [ ] Test public SEO output and existing navigation.
 - [ ] Activate GA4 conversion tracking (requires Google Analytics connection).
 - [ ] Complete Search Console, Bing, business listings and professional citations (requires owner account access).
+
+## Practitioner photos
+- [x] Add Yvonne’s supplied photo to the osteopathy page and specialist list.
+- [x] Add Sukhmine Deol as a manual osteopath with her supplied photo.
+- [x] Verify both pages and practitioner directory tests.

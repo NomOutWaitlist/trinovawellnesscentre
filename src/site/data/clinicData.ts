@@ -1,4 +1,6 @@
 import { Practitioner, DiagnosticTech, ServiceItem, BalancePhase } from '../types/clinic';
+import yvonnePhoto from '@/assets/yvonne-farquharson.png.asset.json';
+import sukhminePhoto from '@/assets/sukhmine-deol.png.asset.json';
 
 export const CLINIC_INFO = {
   name: 'Trinova Wellness Centre',
@@ -136,6 +138,26 @@ export const PRACTITIONERS: Practitioner[] = [
       'Empathy-building dialog'
     ],
     imageUrl: '/images/team/shanna-kay.jpg'
+  },
+  {
+    id: 'yvonne-farquharson',
+    name: 'Yvonne Farquharson',
+    credentials: 'Diploma in Manual Osteopathy',
+    role: 'Osteopathic Manual Practitioner',
+    department: 'Physical Rehab',
+    bio: 'Yvonne Farquharson is an osteopathic manual practitioner at Trinova Wellness Centre. Her hands-on care focuses on musculoskeletal pain, joint stiffness and postural imbalances.',
+    focus: ['Back & neck pain', 'Joint stiffness', 'Postural imbalances'],
+    imageUrl: yvonnePhoto.url
+  },
+  {
+    id: 'sukhmine-deol',
+    name: 'Sukhmine Deol',
+    credentials: '',
+    role: 'Osteopathic Manual Practitioner',
+    department: 'Physical Rehab',
+    bio: 'Sukhmine Deol is a manual osteopath at Trinova Wellness Centre. She offers manual osteopathy appointments at the Brampton clinic.',
+    focus: ['Manual osteopathy'],
+    imageUrl: sukhminePhoto.url
   },
   {
     id: 'vishma-lamichhane',
