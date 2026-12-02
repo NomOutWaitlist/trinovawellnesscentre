@@ -15,6 +15,7 @@ export const PUBLIC_PAGES = {
   '/youth-focus': { title: 'Youth & Teen Focus Program in Brampton | Trinova Wellness Centre', description: "Support for your child's focus, sleep and screen habits through BrainCore neurofeedback and teen counselling at Trinova Wellness Centre in Brampton.", name: 'Youth & Teen Focus' },
   '/contact': { title: 'Contact & Directions in Brampton | Trinova Wellness Centre', description: 'Contact Trinova Wellness Centre at Unit 204, 178 John Street, Brampton. Find clinic hours, phone numbers, parking and directions.', name: 'Contact' },
   '/book': { title: 'Book an Appointment in Brampton | Trinova Wellness Centre', description: "Request an appointment at Trinova Wellness Centre in Brampton. We'll match you with the right practitioner.", name: 'Book an Appointment' },
+  '/osteopathy': { title: 'Osteopathy in Brampton, Direct Billing | Trinova Wellness Centre', description: 'Gentle, hands-on osteopathy on John Street in Brampton. Direct billing to most major insurers and no referral needed. Request a free benefits check.', name: 'Osteopathy' },
   '/referral': { title: 'Refer a Friend | Trinova Wellness Centre', description: 'Refer friends and family to Trinova Wellness Centre and learn about referral rewards.', name: 'Refer a Friend' },
 } as const;
 export type PublicPagePath = keyof typeof PUBLIC_PAGES;

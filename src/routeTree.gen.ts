@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AreasServedRouteImport } from './routes/areas-served'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ServicesRouteImport } from './routes/services'
@@ -48,6 +49,11 @@ const BookRoute = BookRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OsteopathyRoute = OsteopathyRouteImport.update({
+  id: '/osteopathy',
+  path: '/osteopathy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalRoute = PortalRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/referral': typeof ReferralRoute
   '/services': typeof ServicesRouteWithChildren
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/referral': typeof ReferralRoute
   '/services': typeof ServicesRouteWithChildren
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/referral': typeof ReferralRoute
   '/services': typeof ServicesRouteWithChildren
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/osteopathy'
     | '/portal'
     | '/referral'
     | '/services'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/osteopathy'
     | '/portal'
     | '/referral'
     | '/services'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/osteopathy'
     | '/portal'
     | '/referral'
     | '/services'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   AreasServedRoute: typeof AreasServedRoute
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
+  OsteopathyRoute: typeof OsteopathyRoute
   PortalRoute: typeof PortalRoute
   ReferralRoute: typeof ReferralRoute
   ServicesRoute: typeof ServicesRouteWithChildren
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/osteopathy': {
+      id: '/osteopathy'
+      path: '/osteopathy'
+      fullPath: '/osteopathy'
+      preLoaderRoute: typeof OsteopathyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   AreasServedRoute: AreasServedRoute,
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
+  OsteopathyRoute: OsteopathyRoute,
   PortalRoute: PortalRoute,
   ReferralRoute: ReferralRoute,
   ServicesRoute: ServicesRouteWithChildren,

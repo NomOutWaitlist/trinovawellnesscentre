@@ -137,6 +137,10 @@ function RootComponent() {
 function SiteChrome() {
   const go = useSiteNav();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
+  // Ad landing pages render their own slim header and footer.
+  if (pathname === '/osteopathy') {
+    return <Outlet />;
+  }
   if (pathname === '/staff' || pathname.startsWith('/staff/')) {
     return <div className="min-h-screen bg-background text-foreground"><Outlet /></div>;
   }
