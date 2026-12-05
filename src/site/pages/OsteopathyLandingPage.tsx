@@ -6,6 +6,8 @@ import { CLINIC_INFO } from '../data/clinicData';
 import { TrinovaLogo } from '../components/TrinovaLogo';
 import { saveTriageBooking } from '../utils/storage';
 import { sendBookingEmails } from '@/lib/booking-email.functions';
+import { trackMetaLead } from '@/lib/meta-pixel';
+import { openCookieSettings } from '@/components/CookieConsent';
 import yvonnePhoto from '@/assets/yvonne-farquharson.png.asset.json';
 
 /*
@@ -128,9 +130,8 @@ export const OsteopathyLandingPage: React.FC = () => {
       console.error('Booking email failed', err);
     }
 
-    // Meta Pixel (optional): if installed, fire a Lead event without any form data.
-    const w = window as unknown as { fbq?: (...args: unknown[]) => void };
-    if (w.fbq) w.fbq('track', 'Lead');
+    // Meta Pixel: fire a consent-gated Lead event with a stable eventID and no form data.
+    await trackMetaLead(booking.referenceNumber);
 
     setEmailSent(delivered);
     setReference(booking.referenceNumber);
@@ -442,7 +443,12 @@ export const OsteopathyLandingPage: React.FC = () => {
       <footer className="bg-[#002270] text-slate-400 text-xs border-t-2 border-[#00A651]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-2">
           <p>Osteopathic manual practitioners are not regulated under Ontario's Regulated Health Professions Act. Experiences vary from person to person. Coverage is subject to your benefit plan's terms.</p>
-          <p>We use the details you send only to contact you about your request, and we never sell them. © 2026 {CLINIC_INFO.legalName} · Brampton, Ontario · <a href="/" className="underline">trinovacentre.com</a></p>
+          <p>
+            We use the details you send only to contact you about your request, and we never sell them. © 2026 {CLINIC_INFO.legalName} · Brampton, Ontario ·{' '}
+            <a href="/" className="underline">trinovacentre.com</a> ·{' '}
+            <a href="/privacy" className="underline">Privacy Policy</a> ·{' '}
+            <button type="button" onClick={openCookieSettings} className="underline cursor-pointer">Cookie settings</button>
+          </p>
         </div>
       </footer>
 

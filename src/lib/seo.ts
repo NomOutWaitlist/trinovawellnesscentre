@@ -17,6 +17,7 @@ export const PUBLIC_PAGES = {
   '/book': { title: 'Book an Appointment in Brampton | Trinova Wellness Centre', description: "Request an appointment at Trinova Wellness Centre in Brampton. We'll match you with the right practitioner.", name: 'Book an Appointment' },
   '/osteopathy': { title: 'Osteopathy in Brampton, Direct Billing | Trinova Wellness Centre', description: 'Gentle, hands-on osteopathy on John Street in Brampton. Direct billing to most major insurers and no referral needed. Request a free benefits check.', name: 'Osteopathy' },
   '/referral': { title: 'Refer a Friend | Trinova Wellness Centre', description: 'Refer friends and family to Trinova Wellness Centre and learn about referral rewards.', name: 'Refer a Friend' },
+  '/privacy': { title: 'Privacy Policy | Trinova Wellness Centre', description: 'How Trinova Wellness Centre handles appointment requests, analytics, advertising cookies, and your privacy choices.', name: 'Privacy Policy' },
 } as const;
 export type PublicPagePath = keyof typeof PUBLIC_PAGES;
 

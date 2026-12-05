@@ -2,6 +2,7 @@ import React from 'react';
 import { Phone, Mail, MapPin, ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 import { TrinovaLogo } from './TrinovaLogo';
+import { openCookieSettings } from '@/components/CookieConsent';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -148,6 +149,22 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
           <div className="flex items-center gap-4 text-slate-400 flex-wrap">
             <span>Outpatient scheduled wellness care. In medical emergencies, please dial 911.</span>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => handleLink('/privacy')}
+              className="hover:text-slate-200 underline cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="hover:text-slate-200 underline cursor-pointer"
+            >
+              Cookie settings
+            </button>
             <span>·</span>
             <button
               onClick={() => handleLink('/portal')}
