@@ -1,49 +1,93 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, CheckCircle2, MapPin, Phone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Check, ChevronRight, MapPin, Phone, Video } from 'lucide-react';
 import type { BaseService } from '@/site/data/services';
+import { BASE_SERVICES, providesService } from '@/site/data/services';
+import { SERVICE_FAQS } from '@/site/data/faqs';
+import { PRACTITIONERS } from '@/site/data/clinicData';
+import { BrainwaveVisualizer } from '../components/BrainwaveVisualizer';
+import { ActionBar } from '../app/ActionBar';
+import { ArtHero, ServiceArt, ServiceLink } from '../app/ServiceArt';
+import { Accordion, PHONE_HREF, Portrait, Screen, Section } from '../app/ui';
 
 export function ServiceDetailPage({ service }: { service: BaseService }) {
+  const team = PRACTITIONERS.filter((p) => providesService(service, p));
+  const faqs = SERVICE_FAQS[service.id] ?? [];
+  const related = BASE_SERVICES.filter((s) => s.category === service.category && s.id !== service.id);
+  const Format = service.isVirtualAvailable ? Video : MapPin;
+  const book = <Link to="/book" search={{ category: service.bookCategory }} className="btn btn-pine flex-1">Book a visit</Link>;
+  const call = <a href={PHONE_HREF} aria-label="Call the clinic" className="btn btn-haze"><Phone className="size-5" />Call</a>;
+
   return (
-    <div className="pb-20">
-      <section className="border-b border-border bg-trinova-blue-light py-12">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
-            <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/services">Services</Link><span aria-hidden="true">/</span><span aria-current="page">{service.title}</span>
-          </nav>
-          <p className="mb-3 text-sm font-semibold text-leaf-green">Trinova Wellness Centre · Brampton</p>
-          <h1 className="max-w-4xl font-heading text-3xl font-bold leading-tight text-trinova-blue sm:text-4xl">{service.title} in Brampton</h1>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">{service.whatItIs}</p>
-          <p className="mt-4 text-sm font-semibold text-foreground">{service.specialist}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild><Link to="/book" search={{ category: service.bookCategory }}>Request an Appointment <ArrowRight className="size-4" /></Link></Button>
-            <Button asChild variant="outline"><a href="tel:+19054957748"><Phone className="size-4" />(905) 495-7748</a></Button>
-          </div>
+    <>
+      <ArtHero id={service.id}>
+        <nav aria-label="Breadcrumb" className="mb-4 hidden gap-2 text-[0.9375rem] text-blue-100 lg:flex">
+          <Link to="/" className="underline-offset-4 hover:underline">Home</Link><span aria-hidden="true">/</span>
+          <Link to="/services" className="underline-offset-4 hover:underline">Services</Link>
+        </nav>
+        <h1 className="text-[clamp(2.25rem,10.4vw,3rem)] font-bold leading-[0.98] tracking-[-0.022em] lg:text-[3.25rem]">{service.title} in Brampton</h1>
+        <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/90">{service.whatItIs}</p>
+        <div className="mt-5 flex items-center gap-3">
+          {team.length > 0 && <div className="flex shrink-0 -space-x-2.5">{team.map((p) => <Portrait key={p.id} person={p} eager className="size-12 rounded-full border-2 border-white" />)}</div>}
+          <p className="text-[0.9375rem] leading-snug text-white/90">{service.specialist}</p>
         </div>
-      </section>
-      <section className="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2">
-        <div>
-          <h2 className="mb-4 font-heading text-2xl font-bold text-trinova-blue">Who this service supports</h2>
-          <ul className="space-y-3">{service.whoNeedsIt.map(item => <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-leaf-green" /><span>{item}</span></li>)}</ul>
-        </div>
-        <div>
-          <h2 className="mb-4 font-heading text-2xl font-bold text-trinova-blue">What to expect</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">{service.moreOnIt.howItWorks}</p>
-          <h3 className="mb-2 mt-6 font-heading font-bold text-trinova-blue">Appointments</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">{service.moreOnIt.sessionDetails}</p>
-          <h3 className="mb-2 mt-6 font-heading font-bold text-trinova-blue">Insurance coverage</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">{service.moreOnIt.coverage}</p>
-          <p className="mt-3 text-sm text-muted-foreground">Confirm your plan’s eligibility and limits with your insurer before your appointment.</p>
-        </div>
-      </section>
-      <section className="border-y border-border bg-muted py-8">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <h2 className="font-heading text-xl font-bold text-trinova-blue">{service.deliveryFormat}</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{service.deliveryDetails}</p>
-          <p className="mt-4 flex items-start gap-2 text-sm text-foreground"><MapPin className="size-4 shrink-0" />Unit 204, 178 John Street, Brampton, ON L6W 2Z1</p>
-          <Button asChild variant="link" className="mt-3 px-0"><Link to="/contact">Clinic hours & directions <ArrowRight className="size-4" /></Link></Button>
-        </div>
-      </section>
-    </div>
+        <div className="mt-7 hidden max-w-sm gap-3 lg:flex">{book}{call}</div>
+      </ArtHero>
+
+      <Screen>
+        <Section title="Who it’s for" className="!mt-10">
+          <ul className="grid gap-x-10 sm:grid-cols-2 max-lg:rounded-panel max-lg:bg-white max-lg:px-5 max-lg:py-1.5">
+            {service.whoNeedsIt.map((item) => <li key={item} className="flex gap-3 border-border py-3.5 text-[1.0625rem] leading-snug max-sm:first:border-0 max-lg:border-t sm:max-lg:[&:nth-child(2)]:border-0 sm:max-lg:first:border-0 lg:border-t"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-pine lg:hidden" />{item}</li>)}
+          </ul>
+        </Section>
+        <Section title="What to expect">
+          <p className="max-w-2xl text-[1.0625rem] leading-relaxed">{service.moreOnIt.howItWorks}</p>
+          <dl className="mt-6 overflow-hidden rounded-panel bg-white">
+            <div className="border-b border-border px-5 py-4"><dt className="font-heading text-lg font-semibold">Your appointment</dt><dd className="mt-1 text-base leading-relaxed text-muted-foreground">{service.moreOnIt.sessionDetails}</dd></div>
+            <div className="border-b border-border px-5 py-4"><dt className="flex items-center gap-2 font-heading text-lg font-semibold"><Format className="size-5 text-pine" />{service.isVirtualAvailable ? 'In person or by video' : 'At our Brampton clinic'}</dt><dd className="mt-1 text-base leading-relaxed text-muted-foreground">{service.deliveryDetails}</dd></div>
+            <div className="px-5 py-4"><dt className="font-heading text-lg font-semibold">Insurance</dt><dd className="mt-1 text-base leading-relaxed text-muted-foreground">{service.moreOnIt.coverage} Confirm your plan’s eligibility and limits with your insurer before your appointment.</dd></div>
+          </dl>
+          <Link to="/coverage" search={{ service: service.id }} className="btn btn-haze mt-4 w-full sm:w-auto">Check my coverage</Link>
+        </Section>
+        {service.id === 'braincore' && (
+          <Section title="Four brainwaves, four moods" intro="Pick a wave to see what it does.">
+            <img src="/images/neurofeedback-session.webp" alt="Someone resting in a recliner during a brain training session" width={1200} height={670} loading="lazy" decoding="async" className="mb-3 aspect-video w-full rounded-sheet object-cover lg:aspect-[2.4]" />
+            <div className="rounded-sheet surface-night p-5 text-white sm:p-8"><BrainwaveVisualizer /></div>
+          </Section>
+        )}
+        {team.length > 0 && (
+          <Section title="Who you’ll see">
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {team.map((p) => (
+                <li key={p.id}>
+                  <Link to="/about/$personId" params={{ personId: p.id }} className="flex h-full items-center gap-4 rounded-panel bg-white p-4 active:scale-[0.98]">
+                    <Portrait person={p} className="size-16 shrink-0 rounded-[1.125rem]" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-heading text-lg font-semibold leading-tight">{p.name}</span>
+                      <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted-foreground">{p.role}</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {faqs.length > 0 && <Section title="Common questions"><Accordion items={faqs} openFirst /></Section>}
+        {related.length > 0 && (
+          <Section title="Often paired with">
+            <div className="swipe">
+              {related.map((s) => (
+                <ServiceLink key={s.id} id={s.id} className="w-56">
+                  <ServiceArt id={s.id} className="h-52 w-56 rounded-panel" />
+                  <span className="mt-3 block font-heading text-lg font-semibold leading-tight">{s.title}</span>
+                </ServiceLink>
+              ))}
+            </div>
+          </Section>
+        )}
+        <p className="mt-10 text-base text-muted-foreground">Unit 204, 178 John Street, Brampton, ON L6W 2Z1. <Link to="/contact" className="font-semibold text-cobalt underline underline-offset-4">Hours and directions</Link></p>
+      </Screen>
+      <ActionBar>{call}{book}</ActionBar>
+    </>
   );
 }

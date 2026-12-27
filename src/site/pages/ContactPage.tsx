@@ -1,376 +1,103 @@
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { sendBookingEmails } from '@/lib/booking-email.functions';
+import { Link } from '@tanstack/react-router';
+import { Accessibility, Car, ChevronRight, Mail, MapPin, Phone } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 import { saveContactInquiry } from '../utils/storage';
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  Send, 
-  CheckCircle2, 
-  Car, 
-  Accessibility, 
-  Building, 
-  AlertCircle
-} from 'lucide-react';
+import { Field, MAPS_HREF, PHONE_HREF, Screen, ScreenTitle, Section, SuccessPanel } from '../app/ui';
+import { useOpenNow } from '../app/useOpenNow';
 
-interface ContactPageProps {
-  onNavigateToBook: () => void;
-}
+const TOPICS = [
+  ['General Clinical Inquiry', 'General question'],
+  ['BrainCore Neurofeedback Question', 'BrainCore neurofeedback'],
+  ['The Balance Program (Gut & Metabolic Reset)', 'The Balance Program (gut reset)'],
+  ['Post-MVA / WSIB Claim Processing', 'Car accident or WSIB claim'],
+  ['Insurance Direct Billing Inquiry', 'Insurance and direct billing'],
+  ['Practitioner Specific Question', 'Question for Jennifer Anthony or the team'],
+];
 
-export const ContactPage: React.FC<ContactPageProps> = ({ onNavigateToBook }) => {
+export function ContactPage() {
+  const sendEmails = useServerFn(sendBookingEmails);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const status = useOpenNow();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState('General Clinical Inquiry');
+  const [subject, setSubject] = useState(TOPICS[0][0]);
   const [message, setMessage] = useState('');
   const [sentSuccess, setSentSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !message) return;
-
-    saveContactInquiry({
-      name,
-      email,
-      phone,
-      subject,
-      message
-    });
-
-    setSentSuccess(true);
-    setName('');
-    setEmail('');
-    setPhone('');
-    setMessage('');
+    if (submitting) return;
+    setError('');
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !message.trim()) {
+      setError('Please enter your name, a valid email, and your message.'); return;
+    }
+    setSubmitting(true);
+    try {
+      const inquiry = saveContactInquiry({ name, email, phone, subject, message });
+      const response = await sendEmails({ data: {
+        requestType: 'contact', referenceNumber: inquiry.id,
+        category: subject, concerns: [], concernDetails: message,
+        preferredDays: [], preferredTimeWindows: [],
+        patientName: name.trim(), patientEmail: email.trim(), patientPhone: phone.trim() || 'Not provided',
+        priorCareNotes: 'Source: contact form',
+      } });
+      if (!response.ok) { setError('We could not confirm delivery. Please call the clinic or try again.'); return; }
+      setSentSuccess(true);
+      setName(''); setEmail(''); setPhone(''); setMessage('');
+    } catch { setError('We could not send your message. Please call the clinic or try again.'); }
+    finally { setSubmitting(false); }
   };
 
   return (
-    <div className="space-y-16 pb-20">
-      {/* Header */}
-      <section className="bg-gradient-to-b from-[#EBF1FF] to-white pt-12 pb-14 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#006837] bg-[#E8F8F0] px-3.5 py-1 rounded-full inline-block mb-3">
-            Get in Touch With Our Clinic
-          </span>
-          <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-[#0033A0] tracking-tight">
-            Contact Trinova Wellness Centre
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-            Conveniently located in Brampton, Ontario. Reach out to our multidisciplinary intake desk, schedule your visit, or inquire about personalized care programs.
-          </p>
-        </div>
-      </section>
-
-      {/* Primary Contact Cards */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Phone */}
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#00A651]/10 text-[#006837] flex items-center justify-center">
-                <Phone className="w-6 h-6 text-[#00A651]" />
-              </div>
-              <h3 className="font-heading font-extrabold text-xl text-[#0033A0]">
-                Call Reception
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Direct phone support for scheduling, referrals, and insurance billing questions.
-              </p>
-              <div className="pt-2">
-                <a
-                  href="tel:+19054957748"
-                  className="font-heading font-extrabold text-xl text-[#0033A0] hover:text-[#002270] block"
-                >
-                  {CLINIC_INFO.phoneDisplay}
-                </a>
-                <span className="text-xs text-emerald-600 font-semibold">Toll-free across Ontario: +1 (905) 495-7748</span>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-slate-100 mt-4 text-xs text-slate-500">
-              Staffed Monday through Saturday
-            </div>
-          </div>
-
-          {/* Email */}
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#0033A0]/10 text-[#0033A0] flex items-center justify-center">
-                <Mail className="w-6 h-6 text-[#0033A0]" />
-              </div>
-              <h3 className="font-heading font-extrabold text-xl text-[#0033A0]">
-                Email Us
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Send clinical intake documents, medical imaging reports, or general queries.
-              </p>
-              <div className="pt-2 space-y-1 text-xs sm:text-sm font-semibold">
-                <a
-                  href={`mailto:${CLINIC_INFO.emails[0]}`}
-                  className="text-[#0033A0] hover:underline block break-all"
-                >
-                  {CLINIC_INFO.emails[0]}
-                </a>
-                <a
-                  href={`mailto:${CLINIC_INFO.emails[1]}`}
-                  className="text-[#0033A0] hover:underline block break-all"
-                >
-                  {CLINIC_INFO.emails[1]}
-                </a>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-slate-100 mt-4 text-xs text-slate-500">
-              Email inquiries reviewed within 24 hours
-            </div>
-          </div>
-
-          {/* Location */}
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-amber-600" />
-              </div>
-              <h3 className="font-heading font-extrabold text-xl text-[#0033A0]">
-                Clinic Address
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Unit 204, 178 John Street<br />
-                Brampton, Ontario, L6W 2Z1
-              </p>
-              <div className="pt-1 text-xs text-slate-600">
-                <strong>Directions:</strong> Situated near Steeles Ave and Queen St corridor with easy 410 Highway access.
-              </div>
-            </div>
-            <div className="pt-4 border-t border-slate-100 mt-4 text-xs text-emerald-700 font-semibold">
-              Free on-site patient parking
-            </div>
+    <Screen>
+      <ScreenTitle title="Visit us in Brampton" />
+      <div className="overflow-hidden rounded-panel surface text-white">
+        <div className="p-6 sm:p-8">
+          {status && <p className="mb-4 inline-flex items-center gap-2 text-base font-semibold"><span className={`size-2.5 rounded-full ${status.open ? 'bg-[#4be08a]' : 'bg-marigold'}`} />{status.text}</p>}
+          <p className="font-heading text-[1.75rem] font-semibold leading-tight sm:text-4xl">Unit 204, 178 John Street</p>
+          <p className="mt-1 text-[1.0625rem] text-blue-100">Brampton, Ontario L6W 2Z1. Near the Queen Street corridor, with easy access from Highway 410.</p>
+          <div className="mt-6 flex gap-2.5 sm:max-w-md">
+            <a href={MAPS_HREF} target="_blank" rel="noopener noreferrer" className="btn btn-sprout flex-1"><MapPin className="size-5" />Directions</a>
+            <a href={PHONE_HREF} className="btn btn-ghost-light flex-1"><Phone className="size-5" />Call</a>
           </div>
         </div>
-      </section>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <dl className="rounded-panel bg-white px-6 py-4">
+          {CLINIC_INFO.hours.map((h) => <div key={h.days} className="border-b border-border py-3 last:border-0"><dt className="text-[0.9375rem] text-muted-foreground">{h.days}</dt><dd className="font-heading text-lg font-semibold">{h.time.replace('By Special Appointment', 'By special appointment')}</dd></div>)}
+        </dl>
+        <ul className="rounded-panel bg-white px-6 py-4">
+          <li className="flex items-center gap-4 border-b border-border py-3"><Car className="size-6 shrink-0 text-pine" /><span><span className="block font-heading text-lg font-semibold">Free parking</span><span className="block text-[0.9375rem] text-muted-foreground">Dedicated visitor spaces on site</span></span></li>
+          <li className="flex items-center gap-4 border-b border-border py-3"><Accessibility className="size-6 shrink-0 text-pine" /><span><span className="block font-heading text-lg font-semibold">Elevator access</span><span className="block text-[0.9375rem] text-muted-foreground">Straight up to the second floor</span></span></li>
+          <li className="flex items-center gap-4 py-3"><Mail className="size-6 shrink-0 text-pine" /><span className="min-w-0">{CLINIC_INFO.emails.map((m) => <a key={m} href={`mailto:${m}`} className="block break-words py-1 text-[0.9375rem] font-semibold text-cobalt underline underline-offset-4">{m}</a>)}</span></li>
+        </ul>
+      </div>
+      <Link to="/areas-served" className="mt-3 flex min-h-16 items-center justify-between rounded-panel bg-white px-6 font-heading text-lg font-semibold">Drive times from your area<ChevronRight className="size-5 text-cobalt" /></Link>
 
-      {/* Interactive Map & Directions + Contact Form */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Location Visual & Building Details */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
-            <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#006837] bg-[#E8F8F0] px-3 py-1 rounded-full">
-                Brampton Facility & Accessibility
-              </span>
-              <h2 className="font-heading text-2xl font-extrabold text-[#0033A0]">
-                Visiting Trinova Wellness Centre
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                We are situated in a modern, fully accessible professional medical and wellness building in Brampton.
-              </p>
-            </div>
-
-            {/* Visual Location Card */}
-            <div className="bg-[#EBF1FF] rounded-2xl p-6 border border-blue-200/80 relative overflow-hidden">
-              <div className="flex items-center justify-between mb-4">
-                <div className="font-heading font-bold text-sm text-[#0033A0]">
-                  Unit 204, 178 John Street, Brampton
-                </div>
-                <span className="text-xs bg-[#00A651] text-white px-2.5 py-0.5 rounded-full font-bold">
-                  2nd Floor
-                </span>
-              </div>
-
-              {/* Map representation */}
-              <div className="w-full h-44 bg-slate-200 rounded-xl overflow-hidden relative flex items-center justify-center border border-slate-300">
-                <div className="absolute inset-0 bg-gradient-to-tr from-slate-200 via-blue-50 to-emerald-50 opacity-90" />
-                
-                {/* Visual Map Grid Lines */}
-                <div className="absolute inset-0 grid grid-cols-6 grid-rows-4 opacity-30">
-                  {[...Array(24)].map((_, i) => (
-                    <div key={i} className="border-r border-b border-slate-400/40" />
-                  ))}
-                </div>
-
-                {/* Map Pin Marker */}
-                <div className="relative z-10 text-center animate-bounce">
-                  <div className="w-10 h-10 rounded-full bg-[#0033A0] text-white flex items-center justify-center mx-auto shadow-lg border-2 border-white">
-                    <MapPin className="w-5 h-5 text-[#00A651]" />
-                  </div>
-                  <span className="text-[11px] font-bold text-[#0033A0] bg-white px-2 py-0.5 rounded shadow mt-1 inline-block">
-                    178 John St, Unit 204
-                  </span>
-                </div>
-
-                <div className="absolute bottom-2 left-2 text-[10px] text-slate-500 font-medium">
-                  Brampton, ON · L6W 2Z1
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-blue-200/70 flex items-center justify-between text-xs">
-                <a
-                  href="https://maps.google.com/?q=178+John+Street+Unit+204+Brampton+ON+L6W2Z1"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-bold text-[#0033A0] hover:underline flex items-center gap-1"
-                >
-                  Open in Google Maps / Apple Maps →
-                </a>
-              </div>
-            </div>
-
-            {/* Building Amenities */}
-            <div className="space-y-3 pt-2">
-              <h4 className="font-heading text-xs font-bold uppercase tracking-wider text-slate-500">
-                Facility Amenities & Arrival Guidance:
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-start gap-2.5">
-                  <Car className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
-                  <div className="text-xs">
-                    <strong className="text-slate-800">Parking</strong>
-                    <div className="text-slate-500">Free dedicated visitor spaces</div>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-start gap-2.5">
-                  <Accessibility className="w-4 h-4 text-[#0033A0] shrink-0 mt-0.5" />
-                  <div className="text-xs">
-                    <strong className="text-slate-800">Elevator</strong>
-                    <div className="text-slate-500">Direct access to 2nd floor</div>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-[#00A651] shrink-0 mt-0.5" />
-                  <div className="text-xs">
-                    <strong className="text-slate-800">Hours</strong>
-                    <div className="text-slate-500">Open until 7:30 PM weekdays</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Contact Inquiry Form */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#006837] bg-[#E8F8F0] px-3 py-1 rounded-full">
-                Front-Desk Inquiry Form
-              </span>
-              <h2 className="font-heading text-2xl font-extrabold text-[#0033A0] mt-2">
-                Send Us a Secure Message
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Have a question about our services or need help getting started? Send our administration team a note.
-              </p>
-            </div>
-
-            {sentSuccess && (
-              <div className="bg-[#E8F8F0] border-2 border-[#00A651] p-4 rounded-xl text-center space-y-1 animate-in fade-in">
-                <div className="flex items-center justify-center gap-2 text-sm font-bold text-[#006837]">
-                  <CheckCircle2 className="w-5 h-5 text-[#00A651]" />
-                  <span>Message Sent Successfully</span>
-                </div>
-                <p className="text-xs text-slate-600">
-                  Our front-desk coordinator will reply to your email within one business day.
-                </p>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Jonathan Lee"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0033A0]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="jonathan@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0033A0]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="(905) 555-0177"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0033A0]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Topic of Inquiry
-                </label>
-                <select
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0033A0] bg-white"
-                >
-                  <option value="General Clinical Inquiry">General Clinical Inquiry</option>
-                  <option value="BrainCore Neurofeedback Question">BrainCore Neurofeedback Question</option>
-                  <option value="The Balance Program (Gut & Metabolic Reset)">The Balance Program (Gut & Metabolic Reset)</option>
-                  <option value="Post-MVA / WSIB Claim Processing">Post-MVA / WSIB Claim Processing</option>
-                  <option value="Insurance Direct Billing Inquiry">Insurance Direct Billing Inquiry</option>
-                  <option value="Practitioner Specific Question">Question for Jennifer Anthony / Team</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Your Message *
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="How can our clinical team support your wellness journey?"
-                  className="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0033A0]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn-pill-leaf w-full justify-center text-sm py-3.5 shadow-md"
-              >
-                <Send className="w-4 h-4" />
-                <span>Send Message to Trinova</span>
-              </button>
-            </form>
-
-            <div className="pt-2 text-center">
-              <span className="text-xs text-slate-500">
-                Ready to book an appointment right now?{' '}
-                <button
-                  onClick={onNavigateToBook}
-                  className="font-bold text-[#0033A0] hover:underline cursor-pointer"
-                >
-                  Match your care & book a visit →
-                </button>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      <Section title="Send us a message" intro="Questions about services, billing or getting started. We reply by email within one business day.">
+        {sentSuccess ? (
+          <SuccessPanel>
+            <p className="font-heading text-2xl font-semibold">Message sent</p>
+            <p className="mt-1 text-base">Our front desk will reply to your email within one business day.</p>
+            <button type="button" onClick={() => setSentSuccess(false)} className="btn btn-pine btn-sm mt-4">Send another</button>
+          </SuccessPanel>
+        ) : (
+          <form onSubmit={handleSubmit} className="grid max-w-2xl gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2"><Field label="Full name"><input type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="field" /></Field></div>
+            <Field label="Email"><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="field" /></Field>
+            <Field label="Phone" optional><input type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(905) 555-0177" className="field" /></Field>
+            <div className="sm:col-span-2"><Field label="Topic"><select value={subject} onChange={(e) => setSubject(e.target.value)} className="field">{TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field></div>
+            <div className="sm:col-span-2"><Field label="Message"><textarea required rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="How can we help?" className="field" /></Field></div>
+            {error && <p role="alert" className="text-destructive sm:col-span-2">{error}</p>}
+            <button type="submit" disabled={submitting} className="btn btn-pine sm:col-span-2">{submitting ? 'Sending…' : 'Send message'}</button>
+          </form>
+        )}
+      </Section>
+    </Screen>
   );
-};
+}

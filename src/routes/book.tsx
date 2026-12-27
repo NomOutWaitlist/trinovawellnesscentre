@@ -1,7 +1,6 @@
 import { pageHead } from '@/lib/seo';
 import { createFileRoute } from "@tanstack/react-router";
 import { BookPage } from "@/site/pages/BookPage";
-import { useSiteNav } from "@/site/nav";
 
 export const Route = createFileRoute("/book")({
   validateSearch: (s: Record<string, unknown>): { category?: string; practitioner?: string; concern?: string } => ({
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/book")({
 });
 
 function Page() {
-  const go = useSiteNav();
   const search = Route.useSearch();
-  return <BookPage initialCategory={search.category} initialPractitioner={search.practitioner} initialConcern={search.concern} onNavigateHome={() => go('/')} onNavigateToPortal={() => go('/portal')} />;
+  return <BookPage initialCategory={search.category} initialPractitioner={search.practitioner} initialConcern={search.concern} />;
 }

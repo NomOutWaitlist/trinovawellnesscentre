@@ -18,6 +18,21 @@ Allow: /
 Disallow: /staff
 Disallow: /portal
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /staff
+Disallow: /portal
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /staff
+Disallow: /portal
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /staff
+Disallow: /portal
+
 User-agent: *
 Allow: /
 Disallow: /staff

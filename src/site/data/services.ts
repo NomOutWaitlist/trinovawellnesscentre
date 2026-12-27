@@ -43,7 +43,7 @@ export const BASE_SERVICES: BaseService[] = [
       id: 'osteopathy',
       category: 'Physical Care',
       title: 'Osteopathy & Whole-Body Alignment',
-      specialist: 'Vishma Lamichhane, M.OMSc',
+      specialist: 'Yvonne Farquharson, Sukhmine Deol and Vishma Lamichhane, M.OMSc',
       deliveryFormat: 'In-Person (Brampton Clinic)',
       deliveryDetails: 'In-person gentle bodywork in our quiet Brampton treatment suite.',
       isVirtualAvailable: false,
@@ -56,7 +56,7 @@ export const BASE_SERVICES: BaseService[] = [
       ],
       moreOnIt: {
         howItWorks: 'Vishma uses gentle craniosacral head release, subtle joint rocking, and visceral abdominal alignment. It calms your nervous system and allows tight tissues to soften naturally.',
-        sessionDetails: 'Visits are 45 to 60 minutes in a quiet, peaceful treatment room.',
+        sessionDetails: 'The first visit is 50 minutes and follow-ups are 30 or 45 minutes, in a quiet, peaceful treatment room.',
         coverage: 'Covered under Osteopathy on most private insurance plans.'
       },
       bookCategory: 'Spine, Pain & Muscle Care'
@@ -260,3 +260,6 @@ export const BASE_SERVICES: BaseService[] = [
       bookCategory: 'Spine, Pain & Muscle Care'
     }
   ];
+
+/** A service names its people in `specialist`; this reads the link from either side. */
+export const providesService = (service: BaseService, person: { name: string }) => service.specialist.includes(person.name.replace('Dr. ', ''));

@@ -32,6 +32,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Jennifer Anthony',
     credentials: 'B.A., M.A., RP, PhD',
     role: 'Founder, Clinical Director, Psychotherapist & Nutrition Specialist',
+    searchRole: 'Registered Psychotherapist',
     department: 'Leadership',
     bio: 'Jennifer Anthony brings psychological counseling and functional nutrition together to create personalized care plans. She helps people overcome long-standing anxiety, depression, trauma, and chronic pain by treating both the nervous system and body chemistry together.',
     focus: [
@@ -56,6 +57,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Dr. Paulette Higgins-Moncrieffe',
     credentials: 'D.C.',
     role: 'Chiropractor & Sports Injury Specialist',
+    searchRole: 'Chiropractor',
     department: 'Physical Rehab',
     bio: 'Dr. Paulette Higgins-Moncrieffe is an experienced chiropractor who focuses on spinal health, joint pain, sports injuries, and getting you moving without pain. She identifies the root causes of recurring aches so injuries don’t return.',
     focus: [
@@ -78,6 +80,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Stacy Yong',
     credentials: 'M.Psy, RP (OAMHP)',
     role: 'Registered Psychotherapist',
+    searchRole: 'Registered Psychotherapist',
     department: 'Mental Health',
     experienceYears: 19,
     bio: 'Stacy Yong has over 19 years of therapy experience, including more than 16 years at CAMH in Toronto. She specializes in trauma recovery, managing anxiety and depression, and helping patients recover emotionally after car accidents and workplace injuries.',
@@ -97,10 +100,11 @@ export const PRACTITIONERS: Practitioner[] = [
     imageUrl: '/images/team/stacy.jpg'
   },
   {
-    id: 'dr-bita Sharifzadeh',
+    id: 'dr-bita-sharifzadeh',
     name: 'Dr. Bita Sharifzadeh',
     credentials: 'C.Psych, PhD',
     role: 'Supervising Clinical Psychologist',
+    searchRole: 'Clinical Psychologist',
     department: 'Mental Health',
     bio: 'Dr. Bita Sharifzadeh oversees the psychological team and conducts formal psychological evaluations. She ensures all therapy at Trinova meets the highest hospital-grade clinical standards.',
     focus: [
@@ -121,6 +125,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Shanna-Kay Stephens',
     credentials: 'MSW, RSW',
     role: 'Therapist (Youth, Adults, Couples & Families)',
+    searchRole: 'Therapist (RSW)',
     department: 'Mental Health',
     framework: 'Culturally inclusive & anti-oppressive care',
     bio: 'Shanna-Kay Stephens is a warm, empathetic therapist who works with teens, adults, couples, and families. She helps rebuild communication, resolve relationship friction, and heal family conflicts in a safe, non-judgmental space.',
@@ -144,6 +149,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Yvonne Farquharson',
     credentials: 'Diploma in Manual Osteopathy',
     role: 'Osteopathic Manual Practitioner',
+    searchRole: 'Osteopathic Practitioner',
     department: 'Physical Rehab',
     bio: 'Yvonne Farquharson is an osteopathic manual practitioner at Trinova Wellness Centre. Her hands-on care focuses on musculoskeletal pain, joint stiffness and postural imbalances.',
     focus: ['Back & neck pain', 'Joint stiffness', 'Postural imbalances'],
@@ -154,6 +160,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Sukhmine Deol',
     credentials: '',
     role: 'Osteopathic Manual Practitioner',
+    searchRole: 'Osteopathic Practitioner',
     department: 'Physical Rehab',
     bio: 'Sukhmine Deol is a manual osteopath at Trinova Wellness Centre. She offers manual osteopathy appointments at the Brampton clinic.',
     focus: ['Manual osteopathy'],
@@ -164,6 +171,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Vishma Lamichhane',
     credentials: 'M.OMSc',
     role: 'Osteopathic Manual Practitioner',
+    searchRole: 'Osteopathic Practitioner',
     department: 'Physical Rehab',
     bio: 'Vishma Lamichhane uses gentle hands-on osteopathy to align joints, relieve tight connective tissue, and support healthy digestion. Her soothing techniques release deep muscle tension without cracking or popping joints.',
     focus: [
@@ -186,6 +194,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Seyi Oladipo',
     credentials: 'RMT (CMTO)',
     role: 'Registered Massage Therapist',
+    searchRole: 'Massage Therapist (RMT)',
     department: 'Physical Rehab',
     bio: 'Seyi Oladipo is a skilled Registered Massage Therapist dedicated to pain relief, muscle recovery, and easing desk-work tension. He works closely with our chiropractors to release deep knots and improve blood circulation.',
     focus: [
@@ -208,6 +217,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Michelle Ching',
     credentials: 'CNP, Holistic Nutritionist',
     role: 'Holistic Nutritionist & Digestive Coach',
+    searchRole: 'Holistic Nutritionist',
     department: 'Nutrition',
     bio: 'Michelle Ching helps patients fix digestive issues, stop stomach bloating, and regain daily energy. She coaches patients in the 12-week Balance Program, finding which foods trigger discomfort and building easy, delicious meal plans.',
     focus: [
@@ -225,6 +235,15 @@ export const PRACTITIONERS: Practitioner[] = [
     ]
   }
 ];
+
+/** Confirmed by the clinic on 2026-12-02. HST treatment still to be confirmed. */
+export const OSTEOPATHY_FEES = [
+  { label: 'Initial visit', minutes: 50, price: 150, first: true },
+  { label: 'Follow-up', minutes: 30, price: 90, first: false },
+  { label: 'Follow-up', minutes: 45, price: 135, first: false },
+] as const;
+
+export const DIRECT_BILLING_INSURERS = ['Sun Life', 'Manulife', 'Canada Life', 'Desjardins', 'Green Shield Canada', 'Blue Cross'];
 
 export const DIAGNOSTIC_TECHNOLOGIES: DiagnosticTech[] = [
   {

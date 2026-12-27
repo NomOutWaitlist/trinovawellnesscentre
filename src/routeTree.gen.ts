@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AreasServedRouteImport } from './routes/areas-served'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CoverageRouteImport } from './routes/coverage'
 import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -21,6 +22,7 @@ import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as YouthFocusRouteImport } from './routes/youth-focus'
+import { Route as AboutPersonIdRouteImport } from './routes/about_.$personId'
 import { Route as ProgramsBalanceRouteImport } from './routes/programs.balance'
 import { Route as ServicesServiceIdRouteImport } from './routes/services.$serviceId'
 import { Route as StaffIndexRouteImport } from './routes/staff.index'
@@ -50,6 +52,11 @@ const BookRoute = BookRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoverageRoute = CoverageRouteImport.update({
+  id: '/coverage',
+  path: '/coverage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OsteopathyRoute = OsteopathyRouteImport.update({
@@ -87,6 +94,11 @@ const YouthFocusRoute = YouthFocusRouteImport.update({
   path: '/youth-focus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutPersonIdRoute = AboutPersonIdRouteImport.update({
+  id: '/about_/$personId',
+  path: '/about/$personId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgramsBalanceRoute = ProgramsBalanceRouteImport.update({
   id: '/programs/balance',
   path: '/programs/balance',
@@ -119,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/coverage': typeof CoverageRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -126,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRouteWithChildren
   '/staff': typeof StaffRouteWithChildren
   '/youth-focus': typeof YouthFocusRoute
+  '/about/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
   '/staff/log': typeof StaffLogRoute
@@ -138,12 +152,14 @@ export interface FileRoutesByTo {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/coverage': typeof CoverageRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
   '/referral': typeof ReferralRoute
   '/services': typeof ServicesRouteWithChildren
   '/youth-focus': typeof YouthFocusRoute
+  '/about/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
   '/staff/log': typeof StaffLogRoute
@@ -157,6 +173,7 @@ export interface FileRoutesById {
   '/areas-served': typeof AreasServedRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/coverage': typeof CoverageRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -164,6 +181,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRouteWithChildren
   '/staff': typeof StaffRouteWithChildren
   '/youth-focus': typeof YouthFocusRoute
+  '/about_/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
   '/staff/log': typeof StaffLogRoute
@@ -178,6 +196,7 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/coverage'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
@@ -185,6 +204,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/staff'
     | '/youth-focus'
+    | '/about/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
     | '/staff/log'
@@ -197,12 +217,14 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/coverage'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
     | '/referral'
     | '/services'
     | '/youth-focus'
+    | '/about/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
     | '/staff/log'
@@ -215,6 +237,7 @@ export interface FileRouteTypes {
     | '/areas-served'
     | '/book'
     | '/contact'
+    | '/coverage'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
@@ -222,6 +245,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/staff'
     | '/youth-focus'
+    | '/about_/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
     | '/staff/log'
@@ -235,6 +259,7 @@ export interface RootRouteChildren {
   AreasServedRoute: typeof AreasServedRoute
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
+  CoverageRoute: typeof CoverageRoute
   OsteopathyRoute: typeof OsteopathyRoute
   PortalRoute: typeof PortalRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -242,6 +267,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRouteWithChildren
   StaffRoute: typeof StaffRouteWithChildren
   YouthFocusRoute: typeof YouthFocusRoute
+  AboutPersonIdRoute: typeof AboutPersonIdRoute
   ProgramsBalanceRoute: typeof ProgramsBalanceRoute
 }
 
@@ -280,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coverage': {
+      id: '/coverage'
+      path: '/coverage'
+      fullPath: '/coverage'
+      preLoaderRoute: typeof CoverageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/osteopathy': {
@@ -329,6 +362,13 @@ declare module '@tanstack/react-router' {
       path: '/youth-focus'
       fullPath: '/youth-focus'
       preLoaderRoute: typeof YouthFocusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about_/$personId': {
+      id: '/about_/$personId'
+      path: '/about/$personId'
+      fullPath: '/about/$personId'
+      preLoaderRoute: typeof AboutPersonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/programs/balance': {
@@ -401,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   AreasServedRoute: AreasServedRoute,
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
+  CoverageRoute: CoverageRoute,
   OsteopathyRoute: OsteopathyRoute,
   PortalRoute: PortalRoute,
   PrivacyRoute: PrivacyRoute,
@@ -408,6 +449,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRouteWithChildren,
   StaffRoute: StaffRouteWithChildren,
   YouthFocusRoute: YouthFocusRoute,
+  AboutPersonIdRoute: AboutPersonIdRoute,
   ProgramsBalanceRoute: ProgramsBalanceRoute,
 }
 export const routeTree = rootRouteImport

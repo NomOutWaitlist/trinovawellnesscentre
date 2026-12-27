@@ -1,0 +1,44 @@
+[
+  {
+    "capability": "Redesign screens and navigation",
+    "source": "uploaded archive",
+    "outcome": "apply",
+    "status": "in progress",
+    "next_action": "Verify desktop and mobile"
+  },
+  {
+    "capability": "Resend booking emails",
+    "source": "existing server function",
+    "outcome": "preserve",
+    "status": "pending verification",
+    "next_action": "Test handler; live delivery requires production Resend configuration"
+  },
+  {
+    "capability": "Vercel deployment",
+    "source": "existing build configuration",
+    "outcome": "preserve",
+    "status": "pending cutover",
+    "next_action": "Deployment follows repository sync"
+  },
+  {
+    "capability": "Private staff and Google Sheets",
+    "source": "existing staff functions",
+    "outcome": "preserve",
+    "status": "pending verification",
+    "next_action": "Verify private screens without changing access"
+  },
+  {
+    "capability": "Meta Pixel and regional consent",
+    "source": "existing tracking modules",
+    "outcome": "preserve",
+    "status": "pending verification",
+    "next_action": "Run tracking tests"
+  },
+  {
+    "capability": "All-service coverage",
+    "source": "user request",
+    "outcome": "add",
+    "status": "in progress",
+    "next_action": "Add service selection and email flow"
+  }
+]

@@ -1,172 +1,97 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { trackMetaLead } from '@/lib/meta-pixel';
+import { Link } from '@tanstack/react-router';
+import { Check, Phone } from 'lucide-react';
 import { saveTriageBooking } from '../utils/storage';
 import { sendBookingEmails } from '@/lib/booking-email.functions';
-import { CLINIC_INFO, PRACTITIONERS } from '../data/clinicData';
-import { TriageBookingSubmission } from '../types/clinic';
-import { 
-  CheckCircle2, 
-  ChevronRight, 
-  ChevronLeft, 
-  Clock, 
-  AlertCircle,
-  Activity,
-  HeartHandshake,
-  Cpu,
-  Salad,
-  ShieldCheck,
-  Phone,
-  MapPin,
-  Calendar,
-  Check,
-  Video,
-  Globe
-} from 'lucide-react';
+import type { TriageBookingSubmission } from '../types/clinic';
+import { artFor } from '../app/body/shots';
+import { ServiceArt } from '../app/ServiceArt';
+import { Field, PHONE_HREF, Segmented } from '../app/ui';
 
 interface BookPageProps {
   initialCategory?: string;
   initialPractitioner?: string;
   initialConcern?: string;
-  onNavigateHome: () => void;
-  onNavigateToPortal: () => void;
 }
 
-export const BookPage: React.FC<BookPageProps> = ({ 
-  initialCategory, 
-  initialPractitioner, initialConcern,
-  onNavigateHome,
-  onNavigateToPortal
-}) => {
-  const [currentStep, setCurrentStep] = useState<number>(initialConcern ? 2 : 1);
+const CATEGORIES = [
+  { id: 'Whole-Body & Mind Checkup', text: 'Several things at once, or not sure where to start', art: 'whole' },
+  { id: 'Spine, Pain & Muscle Care', text: 'Chiropractic, osteopathy, massage and orthotics', art: 'chiropractic' },
+  { id: 'Therapy & Mental Health', text: 'Anxiety, depression, trauma, couples counselling', art: 'psychotherapy' },
+  { id: 'Drug-Free Brain Training', text: 'ADHD, focus, sleep and concussion recovery', art: 'braincore' },
+  { id: '12-Week Gut Reset', text: 'Bloating, food sensitivities and digestion', art: 'gut-balance' },
+];
 
-  // Step 1: Care Category
-  const [selectedCategory, setSelectedCategory] = useState<string>(
-    initialCategory || 'Whole-Body & Mind Checkup'
+const SYMPTOMS = [
+  'Lower back or neck pain', 'Anxiety, stress or burnout', 'Brain fog or trouble focusing', 'Stomach bloating & digestion',
+  'Trouble sleeping or insomnia', 'Sports or workout injury', 'Car accident (MVA) recovery', 'Headaches or post-concussion',
+];
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const TIMES = [
+  { value: 'Morning (8:30 AM to 12:00 PM)', label: 'Morning', hours: '8:30 to 12' },
+  { value: 'Afternoon (12:00 PM to 4:00 PM)', label: 'Afternoon', hours: '12 to 4' },
+  { value: 'Evening (4:00 PM to 7:30 PM)', label: 'Evening', hours: '4 to 7:30' },
+];
+
+type Delivery = 'in-person' | 'virtual' | 'flexible';
+const DELIVERY: { value: Delivery; label: string }[] = [
+  { value: 'in-person', label: 'In person' },
+  { value: 'virtual', label: 'By video' },
+  { value: 'flexible', label: 'Either' },
+];
+const DELIVERY_NOTE: Record<Delivery, string> = {
+  'in-person': 'Unit 204, 178 John Street, Brampton. Free parking and elevator access.',
+  virtual: 'We email you a secure video link. Available for nutrition and therapy only; hands-on care and brain training happen at the clinic.',
+  flexible: 'We’ll offer whichever gets you in soonest. Hands-on care and brain training are always at the clinic.',
+};
+
+const STEPS = ['What you need', 'When suits you', 'Your details'];
+const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+
+export function BookPage({ initialCategory, initialPractitioner, initialConcern }: BookPageProps) {
+  const sendEmails = useServerFn(sendBookingEmails);
+  const [submitting, setSubmitting] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [currentStep, setCurrentStep] = useState(initialConcern ? 2 : 1);
+  const [selectedCategory, setSelectedCategory] = useState(
+    CATEGORIES.some((c) => c.id === initialCategory) ? (initialCategory as string) : 'Whole-Body & Mind Checkup',
   );
-
-  // Specific concerns
   const [selectedConcerns, setSelectedConcerns] = useState<string[]>(initialConcern ? [initialConcern] : []);
-
-  const scrollToWizard = React.useCallback(() => {
-    document.getElementById("booking-wizard")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
-  const goToStep = React.useCallback((step: number) => {
-    setCurrentStep(step);
-    scrollToWizard();
-  }, [scrollToWizard]);
-
-  React.useEffect(() => {
-    if (!initialConcern) return;
-    const t = setTimeout(scrollToWizard, 400);
-    return () => clearTimeout(t);
-  }, [initialConcern, scrollToWizard]);
-  const [concernDetails, setConcernDetails] = useState<string>('');
-
-  // Step 2: Scheduling & Delivery Preferences
-  const [preferredDays, setPreferredDays] = useState<string[]>(['Monday', 'Wednesday']);
-  const [preferredTimeWindows, setPreferredTimeWindows] = useState<string[]>(['Morning (8:30 AM to 12:00 PM)']);
-  const [deliveryPreference, setDeliveryPreference] = useState<'in-person' | 'virtual' | 'flexible'>('in-person');
-
-  // Step 3: Contact Details
-  const [patientName, setPatientName] = useState<string>('');
-  const [patientPhone, setPatientPhone] = useState<string>('');
-  const [patientEmail, setPatientEmail] = useState<string>('');
-  const [priorCareNotes, setPriorCareNotes] = useState<string>(
-    initialPractitioner ? `Preferred Doctor: ${initialPractitioner}` : ''
-  );
-  const [referredBy, setReferredBy] = useState<string>('');
-
-  // Completion State
+  const [concernDetails, setConcernDetails] = useState('');
+  const [preferredDays, setPreferredDays] = useState<string[]>([]);
+  const [preferredTimeWindows, setPreferredTimeWindows] = useState<string[]>([]);
+  const [deliveryPreference, setDeliveryPreference] = useState<Delivery>('in-person');
+  const [patientName, setPatientName] = useState('');
+  const [patientPhone, setPatientPhone] = useState('');
+  const [patientEmail, setPatientEmail] = useState('');
+  const [priorCareNotes, setPriorCareNotes] = useState(initialPractitioner ? `Preferred practitioner: ${initialPractitioner}` : '');
+  const [referredBy, setReferredBy] = useState('');
   const [submissionResult, setSubmissionResult] = useState<TriageBookingSubmission | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const careCategories = [
-    {
-      id: 'Whole-Body & Mind Checkup',
-      title: 'Whole-Body & Mind Checkup',
-      subtitle: 'Best if you have multiple aches, stress, and fatigue, or aren’t sure where to start.',
-      tag: 'Comprehensive Care',
-      icon: <ShieldCheck className="w-5 h-5 text-emerald-600" />
-    },
-    {
-      id: 'Spine, Pain & Muscle Care',
-      title: 'Spine, Pain & Muscle Care',
-      subtitle: 'Hands-on chiropractic, gentle joint alignment, deep tissue massage & custom orthotics.',
-      tag: 'Physical Rehab',
-      icon: <Activity className="w-5 h-5 text-blue-600" />
-    },
-    {
-      id: 'Therapy & Mental Health',
-      title: 'Therapy & Mental Health',
-      subtitle: 'Talk therapy, trauma recovery (EMDR), and counseling for anxiety, depression, or couples.',
-      tag: 'Counseling',
-      icon: <HeartHandshake className="w-5 h-5 text-[#006837]" />
-    },
-    {
-      id: 'Drug-Free Brain Training',
-      title: 'Drug-Free Brain Training',
-      subtitle: 'BrainCore sessions that train your brain for ADHD, focus, sleep, and concussion recovery.',
-      tag: 'Neurofeedback',
-      icon: <Cpu className="w-5 h-5 text-[#0033A0]" />
-    },
-    {
-      id: '12-Week Gut Reset',
-      title: '12-Week Gut Reset',
-      subtitle: 'Stop stomach bloating, identify food sensitivities, and reboot digestion.',
-      tag: 'Nutrition',
-      icon: <Salad className="w-5 h-5 text-[#00A651]" />
-    }
-  ];
-
-  const quickSymptoms = [
-    'Lower back or neck pain',
-    'Anxiety, stress or burnout',
-    'Brain fog or trouble focusing',
-    'Stomach bloating & digestion',
-    'Trouble sleeping or insomnia',
-    'Sports or workout injury',
-    'Car accident (MVA) recovery',
-    'Headaches or post-concussion'
-  ];
-
-  const availableDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const availableTimes = [
-    'Morning (8:30 AM to 12:00 PM)',
-    'Afternoon (12:00 PM to 4:00 PM)',
-    'Evening (4:00 PM to 7:30 PM)'
-  ];
-
-  const toggleSymptom = (item: string) => {
-    setSelectedConcerns(prev => 
-      prev.includes(item) ? prev.filter(c => c !== item) : [...prev, item]
-    );
+  const goToStep = (step: number) => {
+    setErrorMsg('');
+    setCurrentStep(step);
+    window.scrollTo({ top: 0 });
   };
 
-  const toggleDay = (day: string) => {
-    setPreferredDays(prev =>
-      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
-    );
-  };
-
-  const toggleTime = (time: string) => {
-    setPreferredTimeWindows(prev =>
-      prev.includes(time) ? prev.filter(t => t !== time) : [...prev, time]
-    );
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
     if (!patientName.trim()) {
       setErrorMsg('Please enter your full name.');
       return;
     }
-    if (!patientPhone.trim() || patientPhone.trim().length < 7) {
+    if (patientPhone.replace(/\D/g, '').length < 10) {
       setErrorMsg('Please enter a valid phone number so our team can reach you.');
       return;
     }
-    if (!patientEmail.trim() || !patientEmail.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patientEmail.trim())) {
       setErrorMsg('Please enter a valid email address.');
       return;
     }
@@ -188,7 +113,9 @@ export const BookPage: React.FC<BookPageProps> = ({
       urgency: 'Priority'
     });
 
-    sendBookingEmails({ data: {
+    setSubmitting(true);
+    try {
+    const response = await sendEmails({ data: {
       referenceNumber: newBooking.referenceNumber,
       category: newBooking.category,
       concerns: newBooking.concerns,
@@ -200,551 +127,155 @@ export const BookPage: React.FC<BookPageProps> = ({
       patientPhone: newBooking.patientPhone,
       patientEmail: newBooking.patientEmail,
       priorCareNotes: newBooking.priorCareNotes,
-    } }).then(r => { if (!r.ok) console.error('Booking email failed', r.error); })
-      .catch(err => console.error('Booking email failed', err));
+    } });
+    setEmailSent(response.ok);
+    } catch { setEmailSent(false); } finally { setSubmitting(false); }
+    await trackMetaLead(newBooking.referenceNumber);
 
     setSubmissionResult(newBooking);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   };
 
-  // SUCCESS CONFIRMATION VIEW
   if (submissionResult) {
+    const passArt = CATEGORIES.find((c) => c.id === submissionResult.category)?.art ?? 'whole';
+    const rows = [
+      ['Care', submissionResult.category],
+      ['Visit', DELIVERY.find((d) => d.value === submissionResult.deliveryPreference)?.label ?? 'In person'],
+      ['Days', submissionResult.preferredDays.join(', ')],
+      ['Where', 'Unit 204, 178 John Street, Brampton'],
+    ];
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 shadow-xl text-center space-y-6">
-          <div className="w-20 h-20 bg-[#E8F8F0] rounded-full flex items-center justify-center mx-auto text-[#00A651]">
-            <CheckCircle2 className="w-10 h-10" />
+      <div className="mx-auto max-w-lg px-5 pb-12 pt-6 lg:pt-14">
+        <div role="status">
+          <span className="flex size-16 items-center justify-center rounded-full bg-leaf text-white"><Check className="size-9" strokeWidth={3} /></span>
+          <h1 className="mt-5 text-[2.625rem] font-bold leading-[0.98] tracking-[-0.022em] text-cobalt sm:text-6xl">{emailSent ? 'Request sent' : 'Request needs confirmation'}, {submissionResult.patientName.split(' ')[0]}</h1>
+          <p className="mt-3 text-[1.0625rem] leading-relaxed">{emailSent ? 'Jennifer Anthony and our reception team will review your request and contact you to settle on a time.' : 'We could not confirm email delivery to the clinic. Please call us to complete your appointment request.'}</p>
+        </div>
+        {/* Reads like a wallet pass, with a notch between the reference and the details. */}
+        <div className="mt-7 overflow-hidden rounded-panel bg-white">
+          <div className={`art-${artFor(passArt).theme} art-base relative overflow-hidden px-6 py-7 text-white`}>
+            <ServiceArt id={passArt} closer={0.8} className="absolute inset-y-0 right-0 w-[34%]" />
+            <p className="relative text-[0.9375rem] text-white/85">Reference number</p>
+            <p className="relative font-heading text-[1.625rem] font-bold tabular-nums">{submissionResult.referenceNumber}</p>
           </div>
-
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#006837] bg-emerald-100/60 px-3 py-1 rounded-full inline-block">
-              Appointment Request Confirmed
-            </span>
-            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0033A0]">
-              You’re all set, {submissionResult.patientName.split(' ')[0]}!
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 max-w-lg mx-auto font-normal leading-relaxed">
-              Jennifer Anthony and our Brampton clinic reception will review your request and call you within <strong>24 business hours</strong> to finalize your appointment time.
-            </p>
-          </div>
-
-          {/* Clean Appointment Pass */}
-          <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 text-left max-w-md mx-auto space-y-3">
-            <div className="flex justify-between items-center text-xs pb-3 border-b border-slate-200">
-              <span className="text-slate-500 font-semibold">Reference #</span>
-              <span className="font-mono font-bold text-[#0033A0]">{submissionResult.referenceNumber}</span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500 font-semibold">Care Area</span>
-              <span className="font-bold text-slate-900">{submissionResult.category}</span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500 font-semibold">Delivery Format</span>
-              <span className="font-bold text-[#006837]">
-                {submissionResult.deliveryPreference === 'virtual' 
-                  ? 'Virtual Telehealth (Online link sent to email)' 
-                  : submissionResult.deliveryPreference === 'in-person'
-                  ? 'In-Person (Unit 204, 178 John St, Brampton)'
-                  : 'Flexible (In-Person or Virtual Telehealth)'}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500 font-semibold">Preferred Days</span>
-              <span className="font-semibold text-slate-800">{submissionResult.preferredDays.join(', ')}</span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500 font-semibold">Clinic Location</span>
-              <span className="font-semibold text-slate-800">Unit 204, 178 John St, Brampton</span>
-            </div>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <button
-              onClick={onNavigateHome}
-              className="btn-pill-leaf text-sm px-8 py-3.5 cursor-pointer shadow-md"
-            >
-              Back to Home
-            </button>
-            <div className="text-xs text-slate-500">
-              Need immediate help? Call our front desk directly at{' '}
-              <a href="tel:+19054957748" className="text-[#0033A0] font-bold hover:underline">
-                (905) 495-7748
-              </a>
-            </div>
-          </div>
+          <div aria-hidden="true" className="relative h-6 border-b-2 border-dashed border-border before:absolute before:-bottom-3 before:-left-3 before:size-6 before:rounded-full before:bg-background after:absolute after:-bottom-3 after:-right-3 after:size-6 after:rounded-full after:bg-background" />
+          <dl className="px-6 py-4">
+            {rows.map(([k, v]) => <div key={k} className="flex gap-4 py-2 text-base"><dt className="w-16 shrink-0 text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
+          </dl>
+        </div>
+        <div className="mt-6 flex gap-2.5">
+          <a href={PHONE_HREF} className="btn btn-haze flex-1"><Phone className="size-5" />Call us</a>
+          <Link to="/" className="btn btn-pine flex-1">Done</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      {/* Header (Apple Clean) */}
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#006837] mb-2 block">
-          Simple 60-Second Booking
-        </span>
-        <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-[#0033A0] tracking-tight">
-          Book your appointment.
-        </h1>
-        <p className="text-base text-slate-600 mt-3 font-normal leading-relaxed">
-          Tell us what you need. Jennifer Anthony and our team connect you with the right specialist so you don’t waste time on guesswork.
-        </p>
-
-        {/* Quick Phone Callout */}
-        <div className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-100 px-4 py-2 rounded-full">
-          <span>Prefer to book by phone?</span>
-          <a href="tel:+19054957748" className="text-[#0033A0] font-bold hover:underline flex items-center gap-1">
-            <Phone className="w-3.5 h-3.5 text-[#00A651]" /> (905) 495-7748
-          </a>
-        </div>
-      </div>
-
-      {/* 3 Clean Step Indicators */}
-      <div id="booking-wizard" className="scroll-mt-28 flex items-center justify-center gap-3 sm:gap-6 mb-10">
-        {[
-          { num: 1, label: '1. What You Need' },
-          { num: 2, label: '2. Your Schedule' },
-          { num: 3, label: '3. Your Details' },
-        ].map(step => (
-          <button
-            key={step.num}
-            onClick={() => goToStep(step.num)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-              currentStep === step.num
-                ? 'bg-[#0033A0] text-white shadow-sm'
-                : currentStep > step.num
-                ? 'bg-[#E8F8F0] text-[#006837]'
-                : 'bg-slate-100 text-slate-500'
-            }`}
-          >
-            {step.label}
-          </button>
+    <div className="mx-auto max-w-2xl px-5 pb-32 pt-2 lg:pb-16 lg:pt-10">
+      <ol className="flex gap-2" aria-label="Booking steps">
+        {STEPS.map((label, i) => (
+          <li key={label} className="flex-1">
+            <button type="button" onClick={() => goToStep(i + 1)} aria-current={currentStep === i + 1 ? 'step' : undefined} className="flex min-h-11 w-full flex-col justify-center text-left">
+              <span className={`h-1 w-full rounded-full transition-colors lg:h-1.5 ${currentStep > i ? 'bg-foreground lg:bg-pine' : 'bg-foreground/10 lg:bg-haze'}`} />
+              <span className={`mt-1.5 text-sm font-semibold ${currentStep === i + 1 ? 'text-foreground' : 'text-muted-foreground'}`}>{label}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      {/* Main Form Container */}
-      <div id="booking-form" className="scroll-mt-32 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-sm">
-        {errorMsg && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {/* STEP 1: CARE AREA & SYMPTOMS */}
-        {currentStep === 1 && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            <div>
-              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0033A0] mb-2">
-                What would you like help with?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
-                Choose the main focus of your visit.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {careCategories.map(cat => {
-                const isSelected = selectedCategory === cat.id;
-                return (
-                  <div
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`p-5 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between ${
-                      isSelected
-                        ? 'border-[#0033A0] bg-blue-50/50 shadow-sm'
-                        : 'border-slate-200/80 hover:border-slate-300 bg-white'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="w-10 h-10 rounded-xl bg-white shadow-2xs flex items-center justify-center border border-slate-100">
-                          {cat.icon}
-                        </div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837] bg-emerald-100/60 px-2.5 py-0.5 rounded-full">
-                          {cat.tag}
-                        </span>
-                      </div>
-                      <h3 className="font-heading font-extrabold text-base text-[#0033A0] mb-1">
-                        {cat.title}
-                      </h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {cat.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-500">
-                        {isSelected ? 'Selected' : 'Select'}
-                      </span>
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center border ${
-                        isSelected ? 'bg-[#0033A0] border-[#0033A0] text-white' : 'border-slate-300'
-                      }`}>
-                        {isSelected && <Check className="w-3.5 h-3.5" />}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Quick Symptom Chips */}
-            <div className="pt-4 border-t border-slate-100 space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Any specific symptoms? (Optional)
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {[...quickSymptoms, ...selectedConcerns.filter(c => !quickSymptoms.includes(c))].map(symp => {
-                  const isChecked = selectedConcerns.includes(symp);
-                  return (
-                    <button
-                      type="button"
-                      key={symp}
-                      onClick={() => toggleSymptom(symp)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                        isChecked
-                          ? 'bg-[#006837] text-white shadow-2xs'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {isChecked && '✓ '}
-                      {symp}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Note box */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Tell us anything else in your own words (Optional)
-              </label>
-              <textarea
-                value={concernDetails}
-                onChange={e => setConcernDetails(e.target.value)}
-                placeholder="How long has this bothered you? Have you tried other treatments?"
-                rows={2}
-                className="w-full text-xs p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-              />
-            </div>
-
-            <div className="flex justify-end pt-4">
-              <button
-                type="button"
-                onClick={() => goToStep(2)}
-                className="btn-pill-leaf text-sm px-8 py-3.5 cursor-pointer shadow-md flex items-center gap-2"
-              >
-                <span>Continue to Step 2</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 2: SCHEDULE PREFERENCES */}
-        {currentStep === 2 && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            <div>
-              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0033A0] mb-2">
-                When is good for you?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
-                Choose the days and times that fit your week in Brampton.
-              </p>
-            </div>
-
-            {/* Preferred Days */}
-            <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Preferred Days
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {availableDays.map(day => {
-                  const isDaySelected = preferredDays.includes(day);
-                  return (
-                    <button
-                      type="button"
-                      key={day}
-                      onClick={() => toggleDay(day)}
-                      className={`p-3 rounded-xl border text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
-                        isDaySelected
-                          ? 'border-[#0033A0] bg-blue-50/70 text-[#0033A0] font-bold'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                      }`}
-                    >
-                      <span>{day}</span>
-                      {isDaySelected && <Check className="w-3.5 h-3.5 text-[#0033A0]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Preferred Times */}
-            <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                Preferred Time of Day
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {availableTimes.map(time => {
-                  const isTimeSelected = preferredTimeWindows.includes(time);
-                  return (
-                    <button
-                      type="button"
-                      key={time}
-                      onClick={() => toggleTime(time)}
-                      className={`p-3 rounded-xl border text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
-                        isTimeSelected
-                          ? 'border-[#006837] bg-emerald-50/70 text-[#006837] font-bold'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                      }`}
-                    >
-                      <span>{time}</span>
-                      {isTimeSelected && <Check className="w-3.5 h-3.5 text-[#006837]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Appointment Delivery Format (In-Person vs Virtual) */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
-                  Appointment Delivery Format
-                </label>
-                <span className="text-[11px] font-semibold text-[#006837]">
-                  In-Person or Virtual Telehealth
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setDeliveryPreference('in-person')}
-                  className={`p-3.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
-                    deliveryPreference === 'in-person'
-                      ? 'border-[#0033A0] bg-blue-50/70 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
-                  }`}
+      {currentStep === 1 && (
+        <div>
+          <h1 className="mt-5 text-[2.375rem] font-bold leading-[0.98] tracking-[-0.022em] text-cobalt sm:text-5xl">What would you like help with?</h1>
+          <p className="mt-2.5 text-[1.0625rem] leading-relaxed text-muted-foreground">We’ll match you with the right person. It takes about a minute.</p>
+          <div role="radiogroup" aria-label="Type of care" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-6">
+            {CATEGORIES.map((cat, i) => {
+              const on = selectedCategory === cat.id;
+              return (
+                <label
+                  key={cat.id}
+                  className={`art-${artFor(cat.art).theme} art-base relative flex cursor-pointer overflow-hidden rounded-panel text-white outline-[3px] outline-offset-2 transition-[outline-color] has-focus-visible:outline-cobalt ${on ? 'outline-marigold' : 'outline-transparent'} ${i === 0 ? 'col-span-2 min-h-48 flex-row-reverse items-end sm:col-span-6' : 'flex-col sm:col-span-3'}`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-[#0033A0] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>In-Person Clinic</span>
-                    </span>
-                    {deliveryPreference === 'in-person' && <Check className="w-3.5 h-3.5 text-[#0033A0]" />}
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Unit 204, 178 John St, Brampton (Free parking & elevator access)
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDeliveryPreference('virtual')}
-                  className={`p-3.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
-                    deliveryPreference === 'virtual'
-                      ? 'border-[#006837] bg-emerald-50/70 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-[#006837] flex items-center gap-1.5">
-                      <Video className="w-3.5 h-3.5" />
-                      <span>Virtual / Telehealth</span>
-                    </span>
-                    {deliveryPreference === 'virtual' && <Check className="w-3.5 h-3.5 text-[#006837]" />}
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Secure private video link. Connect from anywhere on phone, tablet, or PC.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDeliveryPreference('flexible')}
-                  className={`p-3.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
-                    deliveryPreference === 'flexible'
-                      ? 'border-slate-800 bg-slate-100 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5" />
-                      <span>Flexible / Either</span>
-                    </span>
-                    {deliveryPreference === 'flexible' && <Check className="w-3.5 h-3.5 text-slate-800" />}
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Open to either format based on earliest specialist availability.
-                  </p>
-                </button>
-              </div>
-
-              <div className="p-3 bg-emerald-50/70 rounded-xl border border-emerald-100 text-xs text-emerald-900 leading-snug">
-                <strong>Format note:</strong> Nutrition consultations and psychological therapy services can be attended in person or virtually from anywhere in Ontario/Canada. Physical care and BrainCore hardware sessions are held in person at our Brampton wellness centre.
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => goToStep(1)}
-                className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => goToStep(3)}
-                className="btn-pill-leaf text-sm px-8 py-3.5 cursor-pointer shadow-md flex items-center gap-2"
-              >
-                <span>Continue to Details</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+                  <ServiceArt id={cat.art} closer={i === 0 ? 1 : 0.86} className={i === 0 ? 'h-48 w-[46%] shrink-0' : 'h-40 w-full sm:h-52'} />
+                  <input type="radio" name="category" value={cat.id} checked={on} onChange={() => setSelectedCategory(cat.id)} className="sr-only" />
+                  {on && <span aria-hidden="true" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-marigold text-night"><Check className="size-5" strokeWidth={3} /></span>}
+                  <span className={`relative flex-1 p-4 ${i === 0 ? 'pr-0' : 'pt-3'}`}>
+                    <span className="block font-heading text-[1.1875rem] font-semibold leading-[1.08]">{cat.id.replace('&', 'and')}</span>
+                    <span className="mt-1 block text-[0.9375rem] leading-snug text-white/85">{cat.text}</span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
-        )}
+          <h2 className="mb-3 mt-8 text-xl font-semibold">Any of these? <span className="font-body text-base font-normal text-muted-foreground">(optional)</span></h2>
+          <div className="flex flex-wrap gap-2">
+            {[...SYMPTOMS, ...selectedConcerns.filter((c) => !SYMPTOMS.includes(c))].map((s) => (
+              <button key={s} type="button" aria-pressed={selectedConcerns.includes(s)} onClick={() => setSelectedConcerns((p) => toggle(p, s))} className="chip">{s.replace('&', 'and')}</button>
+            ))}
+          </div>
+          <div className="mt-8">
+            <Field label="Anything else, in your own words" optional>
+              <textarea rows={3} value={concernDetails} onChange={(e) => setConcernDetails(e.target.value)} placeholder="How long has it bothered you? What have you tried?" className="field" />
+            </Field>
+          </div>
+        </div>
+      )}
 
-        {/* STEP 3: CONTACT & CONFIRMATION */}
-        {currentStep === 3 && (
-          <form onSubmit={handleSubmit} className="space-y-6 animate-in fade-in duration-200">
-            <div>
-              <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0033A0] mb-2">
-                Your Contact Information
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
-                Where should reception send your confirmation?
-              </p>
-            </div>
+      {currentStep === 2 && (
+        <div>
+          <h1 className="mt-5 text-[2.375rem] font-bold leading-[0.98] tracking-[-0.022em] text-cobalt sm:text-5xl">When is good for you?</h1>
+          <p className="mt-2.5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            {initialConcern && selectedConcerns.includes(initialConcern) ? <>For {initialConcern.replace('&', 'and').toLowerCase().replace('adhd', 'ADHD').replace('mva', 'MVA')}. </> : null}
+            Pick as many as you like, or skip if you’re flexible.
+          </p>
+          <h2 className="mb-3 mt-6 text-xl font-semibold">Days</h2>
+          <div role="group" aria-label="Preferred days" className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+            {DAYS.map((d) => {
+              const on = preferredDays.includes(d);
+              return <button key={d} type="button" aria-label={d} aria-pressed={on} onClick={() => setPreferredDays((p) => toggle(p, d))} className={`flex h-16 items-center justify-center rounded-control font-heading text-[1.0625rem] font-semibold transition-colors ${on ? 'bg-cobalt text-white' : 'bg-white'}`}>{d.slice(0, 3)}</button>;
+            })}
+          </div>
+          <h2 className="mb-3 mt-7 text-xl font-semibold">Time of day</h2>
+          <div role="group" aria-label="Preferred time of day" className="grid grid-cols-3 gap-2 sm:gap-2.5">
+            {TIMES.map((t) => {
+              const on = preferredTimeWindows.includes(t.value);
+              return (
+                <button key={t.value} type="button" aria-pressed={on} onClick={() => setPreferredTimeWindows((p) => toggle(p, t.value))} className={`rounded-control px-2 py-3.5 text-center transition-colors ${on ? 'bg-cobalt text-white' : 'bg-white'}`}>
+                  <span className="block font-heading text-[1.0625rem] font-semibold">{t.label}</span>
+                  <span className={`block text-sm ${on ? 'text-blue-100' : 'text-muted-foreground'}`}>{t.hours}</span>
+                </button>
+              );
+            })}
+          </div>
+          <h2 className="mb-3 mt-7 text-xl font-semibold">How would you like to meet?</h2>
+          <Segmented label="Visit format" options={DELIVERY} value={deliveryPreference} onChange={setDeliveryPreference} />
+          <p aria-live="polite" className="mt-3 text-[0.9375rem] leading-relaxed text-muted-foreground">{DELIVERY_NOTE[deliveryPreference]}</p>
+        </div>
+      )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={patientName}
-                  onChange={e => setPatientName(e.target.value)}
-                  placeholder="e.g. Sarah Jenkins"
-                  className="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-                />
-              </div>
+      {currentStep === 3 && (
+        <form id="booking-details" onSubmit={handleSubmit} noValidate>
+          <h1 className="mt-5 text-[2.375rem] font-bold leading-[0.98] tracking-[-0.022em] text-cobalt sm:text-5xl">How do we reach you?</h1>
+          <p className="mt-2.5 text-[1.0625rem] leading-relaxed text-muted-foreground">We’ll call within 24 business hours to settle on a time.</p>
+          <div className="mt-6 space-y-5">
+            <Field label="Full name"><input type="text" required autoComplete="name" value={patientName} onChange={(e) => setPatientName(e.target.value)} className="field" /></Field>
+            <Field label="Phone number"><input type="tel" required autoComplete="tel" inputMode="tel" value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} placeholder="(905) 555-0199" className="field" /></Field>
+            <Field label="Email"><input type="email" required autoComplete="email" value={patientEmail} onChange={(e) => setPatientEmail(e.target.value)} placeholder="you@example.com" className="field" /></Field>
+            <Field label="Preferred practitioner or past care" optional><input type="text" value={priorCareNotes} onChange={(e) => setPriorCareNotes(e.target.value)} placeholder="Someone you’d like to see, or care you’ve had" className="field" /></Field>
+            <Field label="Who referred you?" optional hint="Their reward is credited after you attend your first in-clinic consultation."><input type="text" value={referredBy} onChange={(e) => setReferredBy(e.target.value)} placeholder="Full name or referral code" className="field" /></Field>
+          </div>
+        </form>
+      )}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={patientPhone}
-                  onChange={e => setPatientPhone(e.target.value)}
-                  placeholder="e.g. (905) 555-0199"
-                  className="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={patientEmail}
-                  onChange={e => setPatientEmail(e.target.value)}
-                  placeholder="e.g. sarah@example.com"
-                  className="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-                />
-              </div>
-
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Doctor Preference / Prior Care (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={priorCareNotes}
-                  onChange={e => setPriorCareNotes(e.target.value)}
-                  placeholder="e.g. Specifically looking to see Dr. Higgins-Moncrieffe or Stacy Yong"
-                  className="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-                />
-              </div>
-
-              <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Were you referred by a friend or practitioner? (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={referredBy}
-                  onChange={e => setReferredBy(e.target.value)}
-                  placeholder="e.g. Their full name or referral code, so we can credit their reward"
-                  className="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0033A0]/30"
-                />
-                <p className="text-[11px] text-slate-500">
-                  Referral rewards are credited to them only after you attend your first in-clinic consultation.
-                </p>
-              </div>
-            </div>
-
-            {/* Selected Format Confirmation */}
-            <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-[#0033A0]/20 text-xs text-slate-700 flex items-center gap-2.5">
-              <MapPin className="w-4 h-4 text-[#0033A0] shrink-0" />
-              <div>
-                <strong>Selected Format:</strong>{' '}
-                {deliveryPreference === 'in-person'
-                  ? 'In-Person Clinic Consultation (Unit 204, 178 John St, Brampton)'
-                  : deliveryPreference === 'virtual'
-                  ? 'Virtual Telehealth (secure video link sent to your email)'
-                  : 'Flexible (In-Person or Virtual Telehealth)'}
-              </div>
-            </div>
-
-            {/* Zero-Guesswork Guarantee Box */}
-            <div className="p-4 rounded-2xl bg-[#E8F8F0] border border-[#00A651]/20 text-xs text-slate-700 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-[#00A651] shrink-0 mt-0.5" />
-              <div>
-                <strong>Zero Guesswork:</strong> Jennifer Anthony and our Brampton team review your information before scheduling so you see the exact right specialist on your very first visit.
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => goToStep(2)}
-                className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
-              <button
-                type="submit"
-                className="btn-pill-leaf text-sm px-9 py-3.5 cursor-pointer shadow-lg flex items-center gap-2"
-              >
-                <span>Confirm Appointment Request</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-
-      {/* Brampton Clinic Quick Reference */}
-      <div className="mt-12 text-center text-xs text-slate-500 space-y-1">
-        <div>Trinova Wellness Centre · Unit 204, 178 John Street, Brampton, ON L6W 2Z1</div>
-        <div>Elevator access to 2nd floor · Free visitor parking · Mon to Fri 8:30 AM to 7:30 PM, Sat 9 AM to 4 PM</div>
+      <div className="float-foot foot-fade fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-8 lg:static lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0">
+        {errorMsg && <p role="alert" className="mx-auto mb-2.5 max-w-2xl text-[0.9375rem] font-semibold text-destructive max-lg:rounded-panel max-lg:bg-white max-lg:px-4 max-lg:py-3 max-lg:shadow-[0_10px_34px_-6px_rgb(6_11_42/0.2)]">{errorMsg}</p>}
+        <div className="float-actions mx-auto flex max-w-2xl gap-2.5">
+          {currentStep > 1 && <button type="button" onClick={() => goToStep(currentStep - 1)} className="btn btn-haze">Back</button>}
+          {currentStep < 3
+            ? <button key="next" type="button" onClick={() => goToStep(currentStep + 1)} className="btn btn-pine flex-1">Continue</button>
+            : <button key="send" type="submit" form="booking-details" className="btn btn-pine flex-1">Send request</button>}
+        </div>
       </div>
     </div>
   );
-};
+}

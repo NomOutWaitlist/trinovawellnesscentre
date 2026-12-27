@@ -1,56 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://trinovacentre.com/</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://trinovacentre.com/areas-served</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://trinovacentre.com/services</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://trinovacentre.com/about</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/services</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/areas-served</loc>
   </url>
   <url>
     <loc>https://trinovacentre.com/programs/balance</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://trinovacentre.com/book</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trinovacentre.com/contact</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trinovacentre.com/referral</loc>
-    <lastmod>2026-10-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://trinovacentre.com/youth-focus</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/contact</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/book</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/coverage</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/referral</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/privacy</loc>
   </url>
   <url>
     <loc>https://trinovacentre.com/services/chiropractic</loc>
@@ -71,9 +52,6 @@
     <loc>https://trinovacentre.com/services/nutrition-coaching</loc>
   </url>
   <url>
-    <loc>https://trinovacentre.com/services/gut-balance</loc>
-  </url>
-  <url>
     <loc>https://trinovacentre.com/services/braincore</loc>
   </url>
   <url>
@@ -84,5 +62,35 @@
   </url>
   <url>
     <loc>https://trinovacentre.com/services/mva-wsib</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/jennifer-anthony</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/dr-paulette-higgins-moncrieffe</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/stacy-yong</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/dr-bita-sharifzadeh</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/shanna-kay-stephens</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/yvonne-farquharson</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/sukhmine-deol</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/vishma-lamichhane</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/seyi-oladipo</loc>
+  </url>
+  <url>
+    <loc>https://trinovacentre.com/about/michelle-ching</loc>
   </url>
 </urlset>

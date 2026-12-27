@@ -10,19 +10,19 @@ export const Route = createFileRoute('/privacy')({
 
 function PrivacyPage() {
   return (
-    <div className="bg-slate-50 py-14 px-4 sm:px-6 lg:px-8">
-      <article className="max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 p-6 sm:p-10 space-y-6 text-sm text-slate-700 leading-relaxed">
-        <header className="space-y-2 border-b border-slate-200 pb-5">
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-trinova-blue">
+    <div className="mx-auto max-w-5xl px-5 pb-12 pt-3 lg:px-10 lg:pt-10">
+      <article className="max-w-2xl space-y-9 text-[1.0625rem] leading-relaxed">
+        <header className="space-y-3">
+          <h1 className="text-[2.125rem] font-semibold leading-[1.06] text-cobalt sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="text-slate-600">
+          <p className="text-muted-foreground">
             How {CLINIC_INFO.legalName} collects, uses, and protects information on trinovacentre.com.
           </p>
         </header>
 
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-bold text-slate-900">Appointment &amp; inquiry forms</h2>
+          <h2 className="text-[1.375rem] font-semibold leading-tight">Appointment &amp; inquiry forms</h2>
           <p>
             When you request an appointment, a benefits check, or send a message, we collect the
             contact details and scheduling preferences you submit so our reception team can follow up
@@ -32,7 +32,7 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-bold text-slate-900">Analytics &amp; advertising technologies</h2>
+          <h2 className="text-[1.375rem] font-semibold leading-tight">Analytics &amp; advertising technologies</h2>
           <p>
             We count basic site visits without identifying you. Optional tracking runs only according
             to your privacy choices:
@@ -52,7 +52,7 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-bold text-slate-900">Your consent choices &amp; opt-outs</h2>
+          <h2 className="text-[1.375rem] font-semibold leading-tight">Your consent choices &amp; opt-outs</h2>
           <p>
             Visitors in Canada, the EU/EEA, the UK, and Switzerland are asked before optional
             analytics or advertising cookies run. You can change or withdraw your consent at any time
@@ -64,7 +64,7 @@ function PrivacyPage() {
             <button
               type="button"
               onClick={openCookieSettings}
-              className="rounded-md bg-trinova-blue px-4 py-2 text-sm font-semibold text-white hover:bg-[#002270] cursor-pointer"
+              className="btn btn-haze"
             >
               Open Cookie settings
             </button>
@@ -72,16 +72,16 @@ function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-bold text-slate-900">Contact us</h2>
+          <h2 className="text-[1.375rem] font-semibold leading-tight">Contact us</h2>
           <p>
             If you have questions about your privacy or want to request changes to your information,
             contact {CLINIC_INFO.name} at {CLINIC_INFO.address}, {CLINIC_INFO.city}, ON{' '}
             {CLINIC_INFO.postalCode}, call{' '}
-            <a href="tel:+19054957748" className="font-semibold text-trinova-blue underline">
+            <a href="tel:+19054957748" className="break-words font-semibold text-cobalt underline underline-offset-4">
               {CLINIC_INFO.phoneDisplay}
             </a>
             , or email{' '}
-            <a href="mailto:trinovawellnesscentre@gmail.com" className="font-semibold text-trinova-blue underline">
+            <a href="mailto:trinovawellnesscentre@gmail.com" className="break-words font-semibold text-cobalt underline underline-offset-4">
               trinovawellnesscentre@gmail.com
             </a>
             .

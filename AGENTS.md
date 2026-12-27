@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Imported Trinova site pages live in src/site and are wrapped by thin route files in src/routes; navigation goes through src/site/nav.ts so original page callbacks keep working.
+- Trinova screens live in src/site with thin TanStack routes; src/site/app owns shared navigation and artwork so the uploaded redesign remains consistent without replacing provider or authorization code.
 - Form submissions (bookings, referrals, contact) are stored in the browser only, matching the original site; move to Lovable Cloud if shared data is needed.
 
 - Render all Trinova logo placements through the shared TrinovaLogo component using public/trinova-logo.webp; preserve existing public images and use imported Lovable asset pointers for new uploaded photos so media stays outside the repository and works on Vercel.

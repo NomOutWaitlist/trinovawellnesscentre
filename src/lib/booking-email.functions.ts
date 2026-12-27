@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 const schema = z.object({
+  requestType: z.enum(['booking', 'coverage', 'contact', 'referral']).default('booking'),
   referenceNumber: z.string().max(50),
   category: z.string().max(200),
   concerns: z.array(z.string().max(200)).max(30),
@@ -36,12 +37,13 @@ ${row("Concerns", data.concerns.join(", "))}${row("Preferred days", data.preferr
 ${row("Preferred times", data.preferredTimeWindows.join(", "))}${row("Visit type", data.deliveryPreference ?? "")}
 </table>`;
 
-    const clinicHtml = `<div style="font-family:Arial,sans-serif"><h2 style="color:#0033A0">New appointment request</h2>
+    const label = { booking: 'appointment request', coverage: 'coverage check', contact: 'contact message', referral: 'referral' }[data.requestType];
+    const clinicHtml = `<div style="font-family:Arial,sans-serif"><h2 style="color:#0033A0">New ${label}</h2>
 <table style="font-size:14px">${row("Name", data.patientName)}${row("Phone", data.patientPhone)}${row("Email", data.patientEmail)}</table>
 ${details}<h3>Details</h3><p>${esc(data.concernDetails || "—")}</p><h3>Prior care</h3><p>${esc(data.priorCareNotes || "—")}</p></div>`;
 
     const patientHtml = `<div style="font-family:Arial,sans-serif;color:#222"><h2 style="color:#0033A0">We received your request</h2>
-<p>Hi ${esc(data.patientName)},</p><p>Thank you for contacting Trinova Wellness Centre. Our team will review your request and call or email you within one business day to confirm your appointment.</p>
+<p>Hi ${esc(data.patientName)},</p><p>Thank you for contacting Trinova Wellness Centre. Our team will review your ${label} and follow up with you. ${data.requestType === 'booking' ? 'This request is not a confirmed appointment.' : data.requestType === 'coverage' ? 'Eligibility and reimbursement depend on your insurer and plan. This is not a guarantee of coverage or a confirmed appointment.' : ''}</p>
 ${details}<p>If you have questions, simply reply to this email.</p><p>Trinova Wellness Centre<br/>Brampton, Ontario</p></div>`;
 
     const send = (body: Record<string, unknown>) =>
@@ -60,8 +62,8 @@ ${details}<p>If you have questions, simply reply to this email.</p><p>Trinova We
 
     const errors = (
       await Promise.all([
-        send({ to: clinic, reply_to: data.patientEmail, subject: `New booking ${data.referenceNumber} – ${data.patientName}`, html: clinicHtml }),
-        send({ to: [data.patientEmail], reply_to: clinic[0], subject: `We received your appointment request (${data.referenceNumber})`, html: patientHtml }),
+        send({ to: clinic, reply_to: data.patientEmail, subject: `New ${label} ${data.referenceNumber} – ${data.patientName}`, html: clinicHtml }),
+        send({ to: [data.patientEmail], reply_to: clinic[0], subject: `We received your ${label} (${data.referenceNumber})`, html: patientHtml }),
       ])
     ).filter(Boolean);
     return { ok: errors.length === 0, error: errors.join("; ") || undefined };

@@ -11,9 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { useRouterState } from "@tanstack/react-router";
-import { Header } from "@/site/components/Header";
-import { Footer } from "@/site/components/Footer";
-import { useSiteNav } from "@/site/nav";
+import { AppShell } from "@/site/app/AppShell";
 import { CookieConsent, openCookieSettings } from "@/components/CookieConsent";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -69,27 +67,14 @@ gtag("consent", "default", {
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-        <div className="mt-6">
-          <button type="button" onClick={openCookieSettings} className="text-xs text-muted-foreground underline hover:text-foreground cursor-pointer">
-            Cookie settings
-          </button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-md px-5 py-20 text-center">
+      <title>Page not found | Trinova Wellness Centre</title>
+      <h1 className="text-4xl font-semibold text-cobalt">We can’t find that page</h1>
+      <p className="mt-3 text-base text-muted-foreground">
+        It may have moved. Head home, or call us at (905) 495-7748 and we’ll point you the right way.
+      </p>
+      <Link to="/" className="btn btn-pine mt-7">Go home</Link>
+      <div><button type="button" onClick={openCookieSettings} className="mt-6 underline">Cookie settings</button></div>
     </div>
   );
 }
@@ -102,37 +87,27 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-        <div className="mt-6">
-          <button type="button" onClick={openCookieSettings} className="text-xs text-muted-foreground underline hover:text-foreground cursor-pointer">
-            Cookie settings
-          </button>
-        </div>
+    <div className="mx-auto max-w-md px-5 py-20 text-center">
+      <h1 className="text-4xl font-semibold text-cobalt">This page didn’t load</h1>
+      <p className="mt-3 text-base text-muted-foreground">
+        Something went wrong on our end. Try again, or call us at (905) 495-7748 to book by phone.
+      </p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+          className="btn btn-pine"
+        >
+          Try again
+        </button>
+        <a href="/" className="btn btn-haze">Go home</a>
       </div>
+      <button type="button" onClick={openCookieSettings} className="mt-6 text-[0.9375rem] text-muted-foreground underline underline-offset-4">
+        Cookie settings
+      </button>
     </div>
   );
 }
@@ -141,7 +116,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#ffffff" },
+      { name: "apple-mobile-web-app-title", content: "Trinova" },
       { name: "author", content: "Trinova Wellness Centre" },
       { name: "google-site-verification", content: "BS-vlw_PRCqCPqwlR8byil4sa_KK9323EF0RiwGo1_U" },
       { property: "og:site_name", content: "Trinova Wellness Centre" },
@@ -155,12 +132,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png?v=2", type: "image/png", sizes: "192x192" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap",
-      },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      // Phones use Figtree alone, so only laptops fetch the second typeface early.
+      { rel: "preload", href: "/__l5e/assets-v1/053765f4-3b64-4520-9ca4-ee38ce19d9d5/redesign-gabarito-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous", media: "(min-width: 1024px)" },
+      { rel: "preload", href: "/__l5e/assets-v1/d7bc64fd-d7f6-4fe3-86e3-3f73036a4b4a/redesign-figtree-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
     scripts: [{ children: CONSENT_DEFAULTS_SCRIPT }],
   }),
@@ -172,7 +147,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-CA">
       <head>
         <HeadContent />
       </head>
@@ -199,7 +174,6 @@ function RootComponent() {
 }
 
 function SiteChrome() {
-  const go = useSiteNav();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   // Ad landing pages render their own slim header and footer.
   if (pathname === '/osteopathy') {
@@ -218,12 +192,8 @@ function SiteChrome() {
     );
   }
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased font-sans">
-      <Header currentPath={pathname} onNavigate={(p) => go(p)} />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer onNavigate={(p) => go(p)} />
-    </div>
+    <AppShell>
+      <Outlet />
+    </AppShell>
   );
 }

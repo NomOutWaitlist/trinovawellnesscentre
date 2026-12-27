@@ -1,670 +1,190 @@
-import React, { useState } from 'react';
-import { CareJourneyTimeline } from '../components/CareJourneyTimeline';
-import { DiagnosticTechShowcase } from '../components/DiagnosticTechShowcase';
-import { InteractiveHealthMatrix } from '../components/InteractiveHealthMatrix';
-import { BrainwaveVisualizer } from '../components/BrainwaveVisualizer';
-import { CLINIC_INFO, PRACTITIONERS, THE_BALANCE_PROGRAM } from '../data/clinicData';
-import { 
-  ArrowRight, 
-  Phone, 
-  MapPin, 
-  ShieldCheck, 
-  Activity, 
-  HeartHandshake, 
-  BrainCircuit, 
-  Salad, 
-  ChevronRight, 
-  Gift, 
-  Check,
-  CheckCircle2,
-  Clock,
-  Car
-} from 'lucide-react';
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { ChevronRight, Gift, HandHeart, MapPin, Navigation, Phone, ShieldCheck, Users, Video } from 'lucide-react';
+import { CLINIC_INFO, PRACTITIONERS } from '../data/clinicData';
+import { CLINIC_FAQS } from '../data/faqs';
+import { CalmDemo } from '../app/CalmDemo';
+import { HomeHero } from '../app/HomeHero';
+import { ScanDemo } from '../app/ScanDemo';
+import { ServiceArt, ServiceCard } from '../app/ServiceArt';
+import { SystemsMap } from '../app/SystemsMap';
+import { useOpenNow } from '../app/useOpenNow';
+import { Accordion, MAPS_HREF, PHONE_HREF, Portrait, Section, Segmented } from '../app/ui';
 
-interface HomePageProps {
-  onNavigate: (path: string) => void;
-}
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
-  // Interactive Symptom Matcher state
-  const [selectedIssue, setSelectedIssue] = useState<string>('Back & Neck Pain');
+const FEATURED = [
+  { id: 'braincore', title: 'Brain training', text: 'Watch a movie while your brain practises calm and focus. No medication.' },
+  { id: 'chiropractic', title: 'Spine and joints', text: 'Gentle chiropractic adjustments and sports injury care.' },
+  { id: 'gut-balance', title: '12-week gut reset', text: 'Calm bloating, find your trigger foods, add favourites back.' },
+  { id: 'psychotherapy', title: 'Therapy', text: 'Counselling and EMDR, in person or by video.' },
+  { id: 'massage', title: 'Massage', text: 'Registered massage therapy for tight necks, shoulders and backs.' },
+  { id: 'osteopathy', title: 'Osteopathy', text: 'Gentle hands-on care that treats the body as one.' },
+  { id: 'orthotics', title: 'Custom orthotics', text: 'Shoe inserts made for your feet, and medical compression.' },
+];
 
-  const issuesList = [
-    'Back & Neck Pain',
-    'Anxiety & Stress',
-    'ADHD & Brain Fog',
-    'Bloating & Gut Trouble',
-    'Sleep & Insomnia',
-    'Car Crash / MVA Injury'
-  ];
+const JOURNEY = [
+  { title: 'We listen first', text: 'An in-depth conversation with Jennifer Anthony and a painless 3-minute body scan.' },
+  { title: 'Your team plans together', text: 'Chiropractic, therapy, brain training and nutrition are scheduled around each other.' },
+  { title: 'You see your progress', text: 'Follow-up scans and regular check-ins show what has changed.' },
+  { title: 'You stay well', text: 'A home toolkit and seasonal tune-ups once you’re feeling better.' },
+];
 
-  const issueSolutions: Record<string, {
-    title: string;
-    specialist: string;
-    description: string;
-    deliverables: string[];
-    categoryToBook: string;
-  }> = {
-    'Back & Neck Pain': {
-      title: 'Spinal Alignment & Deep Muscle Relief',
-      specialist: 'Dr. Paulette Higgins-Moncrieffe & Seyi Oladipo (RMT)',
-      description: 'Gentle chiropractic adjustments, joint decompression, and deep tissue massage to release stubborn knots and correct poor posture.',
-      deliverables: ['Pinpoint root-cause joint misalignments', 'Release deep neck, shoulder, and lower back tension', 'Custom foot orthotics if feet cause spinal strain'],
-      categoryToBook: 'Spine, Pain & Muscle Care'
-    },
-    'Anxiety & Stress': {
-      title: 'Therapy & Nervous System Calming',
-      specialist: 'Jennifer Anthony (PhD, RP) & Stacy Yong (19+ yrs exp)',
-      description: 'Safe, compassionate talk therapy (CBT, EMDR) paired with calming techniques to break the cycle of racing thoughts and emotional burnout.',
-      deliverables: ['Hospital-grade counseling (CAMH veteran therapist)', 'EMDR trauma recovery for painful memories', 'Practical tools to handle daily anxiety'],
-      categoryToBook: 'Therapy & Mental Health'
-    },
-    'ADHD & Brain Fog': {
-      title: 'Drug-Free BrainCore Brainwave Training',
-      specialist: 'Jennifer Anthony & Clinical Tech Team',
-      description: 'Retrain brainwave frequencies without medication. You sit back and watch a movie while gentle sensors teach your brain how to focus and stay calm.',
-      deliverables: ['100% painless and medication-free', 'Proven for children, teens, and adults with ADHD', 'Visible before-and-after improvements on screen'],
-      categoryToBook: 'Drug-Free Brain Training'
-    },
-    'Bloating & Gut Trouble': {
-      title: '12-Week Gut Reset & Food Trigger Discovery',
-      specialist: 'Michelle Ching (Holistic Nutritionist) & Jennifer Anthony',
-      description: 'Stop daily abdominal bloating, pinpoint what foods upset your system, and rebuild your digestive lining with step-by-step coaching.',
-      deliverables: ['Identify hidden trigger foods that cause discomfort', 'Sooth stomach inflammation and gas', 'Pre- and post-reset full body scans'],
-      categoryToBook: '12-Week Gut Reset'
-    },
-    'Sleep & Insomnia': {
-      title: 'Restorative Sleep & Nervous System Reset',
-      specialist: 'Jennifer Anthony & Vishma Lamichhane (Osteopathy)',
-      description: 'Reset nighttime delta brainwave patterns and ease neck and jaw tension so you fall asleep naturally and wake up refreshed.',
-      deliverables: ['Re-train overactive racing nighttime brainwaves', 'Gentle osteopathic craniosacral head and neck release', 'Drug-free, long-term sleep restoration'],
-      categoryToBook: 'Drug-Free Brain Training'
-    },
-    'Car Crash / MVA Injury': {
-      title: 'Coordinated MVA & WSIB Rehabilitation',
-      specialist: 'Stacy Yong (RP), Dr. Higgins-Moncrieffe & Seyi Oladipo',
-      description: 'Integrated physical rehabilitation and trauma processing for individuals injured in motor vehicle collisions or on the job.',
-      deliverables: ['Direct insurance billing with zero out-of-pocket hassle', 'Whiplash, spinal recovery & soft tissue rehab', 'Emotional trauma and driving anxiety support'],
-      categoryToBook: 'Spine, Pain & Muscle Care'
-    }
-  };
-
-  const activeSolution = issueSolutions[selectedIssue];
+export function HomePage() {
+  const [tech, setTech] = useState<'brain' | 'scan'>('brain');
+  const founder = PRACTITIONERS.find((p) => p.isDirector);
+  const status = useOpenNow();
 
   return (
-    <div className="space-y-24 pb-24">
-      {/* Cinematic Hero Section */}
-      <section className="clinic-intro relative overflow-hidden pt-8 sm:pt-10 pb-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Top Location Pill */}
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <MapPin className="w-4 h-4 shrink-0 text-leaf-green" />
-              <span>Unit 204, 178 John St, Brampton</span>
-            </div>
-          </div>
+    <div>
+      <HomeHero />
 
-          {/* Simple, Impactful Headline */}
-          <div className="text-center max-w-4xl mx-auto mb-10">
-            <h1 className="font-heading text-3xl sm:text-5xl font-semibold text-trinova-blue leading-tight mb-5">
-              Comprehensive Healthcare That Actually Listens.
-            </h1>
-            <p className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
-              Brampton’s integrated wellness centre bringing chiropractic, BrainCore neurofeedback, registered massage, psychotherapy, and nutrition together under one collaborative roof.
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-            <button
-              onClick={() => onNavigate('/book')}
-              className="btn-pill-leaf text-base px-9 py-4 shadow-lg w-full sm:w-auto cursor-pointer"
-            >
-              <span>Book an Appointment</span>
-              <ChevronRight className="w-5 h-5" />
-            </button>
-
-            <a
-              href="tel:+19054957748"
-              className="btn-pill-outline text-base px-8 py-3.5 w-full sm:w-auto flex items-center justify-center gap-2"
-            >
-              <Phone className="w-4 h-4 text-[#00A651]" />
-              <span>(905) 495-7748</span>
-            </a>
-          </div>
-
-          {/* Trust badges */}
-          <div className="flex items-center justify-center gap-x-6 gap-y-3 text-xs font-bold text-slate-700 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#00A651]" />
-              <span>8 Licensed Specialists</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0033A0]" />
-              <span>In-Person & Virtual Telehealth</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#006837]" />
-              <span>Direct Insurance Billing</span>
-            </div>
-          </div>
+      {/* Joined to the panel above, so the first screen ends on how to reach the clinic. */}
+      <div className="hidden bg-white lg:block">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3 lg:px-10">
+          <p className="min-w-0 flex-1 leading-tight">
+            <span className="block font-heading text-lg font-semibold">{status?.text ?? 'Open Monday to Saturday'}</span>
+            <span className="block text-[0.9375rem] text-muted-foreground">178 John Street, Brampton</span>
+          </p>
+          <a href={PHONE_HREF} aria-label={`Call ${CLINIC_INFO.phoneDisplay}`} className="flex size-12 items-center justify-center rounded-full bg-haze text-cobalt"><Phone className="size-5" /></a>
+          <a href={MAPS_HREF} target="_blank" rel="noopener noreferrer" aria-label="Get directions" className="flex size-12 items-center justify-center rounded-full bg-haze text-cobalt"><MapPin className="size-5" /></a>
         </div>
-      </section>
+      </div>
 
-      {/* Youth Focus banner */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-md border border-border bg-trinova-blue-light p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase text-leaf-green">New · Kids & Teens</span>
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-trinova-blue mt-1">Is endless scrolling stealing your child’s focus?</h2>
-            <p className="text-sm text-muted-foreground mt-1">Drug-free brain training and teen counselling to rebuild attention, sleep and calm.</p>
-          </div>
-          <button onClick={() => onNavigate('/youth-focus')} className="btn-pill-leaf text-sm px-6 py-3 cursor-pointer shrink-0">
-            <span>Learn more</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </section>
-
-      {/* Interactive Symptom Selector (Apple Clean) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-12 shadow-sm">
-          <div className="max-w-2xl mb-8">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#006837] mb-2 block">
-              Personalized Matching
+      {/* On phones the page slides up over the figure like a sheet. */}
+      <div className="relative mx-auto max-w-5xl px-5 pb-14 max-lg:-mt-7 max-lg:rounded-t-sheet max-lg:bg-background max-lg:pt-5 lg:px-10 lg:pb-16">
+        <div className="grid grid-cols-2 gap-3 lg:hidden">
+          <a href={MAPS_HREF} target="_blank" rel="noopener noreferrer" className="col-span-2 flex items-center gap-4 rounded-panel bg-white p-5 active:scale-[0.98]">
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-[1.0625rem] font-semibold tracking-[-0.01em]"><span className={`size-2 rounded-full ${status?.open ? 'bg-leaf' : 'bg-marigold'}`} />{status?.text ?? 'Open Monday to Saturday'}</span>
+              <span className="mt-0.5 block text-[0.9375rem] text-muted-foreground">Unit 204, 178 John Street, Brampton</span>
             </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0033A0] tracking-tight">
-              What can we help you solve?
-            </h2>
-            <p className="text-sm sm:text-base text-slate-500 mt-2 font-normal">
-              Tap a symptom below to see the exact team and approach matched to your need.
-            </p>
-          </div>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-white"><Navigation className="size-[1.125rem]" aria-label="Get directions" /></span>
+          </a>
+          <Link to="/services" search={{ format: 'virtual' }} className="flex min-h-36 flex-col justify-between rounded-panel bg-white p-5 active:scale-[0.98]">
+            <Video className="size-7 text-cobalt" strokeWidth={1.75} />
+            <span className="text-[1.0625rem] font-semibold leading-tight tracking-[-0.01em]">Meet by video from home</span>
+          </Link>
+          <Link to="/coverage" className="flex min-h-36 flex-col justify-between rounded-panel bg-sprout p-5 active:scale-[0.98]">
+            <ShieldCheck className="size-7 text-pine" strokeWidth={1.75} />
+            <span className="text-[1.0625rem] font-semibold leading-tight tracking-[-0.01em]">Check my coverage</span>
+          </Link>
+        </div>
 
-          {/* Interactive Chips */}
-          <div className="flex flex-wrap gap-2.5 mb-8">
-            {issuesList.map((issue) => {
-              const isSelected = selectedIssue === issue;
-              return (
-                <button
-                  key={issue}
-                  onClick={() => setSelectedIssue(issue)}
-                  className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#0033A0] text-white shadow-md scale-[1.02]'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {issue}
-                </button>
-              );
-            })}
+        <Section title="Healthcare that actually listens" intro="Chiropractic, massage, osteopathy, therapy, brain training and nutrition under one roof in Brampton, with one team that talks to each other." className="!mt-10 lg:!mt-20">
+          <div className="swipe !gap-3.5 lg:!mx-0 lg:!px-0">
+            {FEATURED.map((f) => <ServiceCard key={f.id} {...f} />)}
           </div>
+          <Link to="/services" className="btn btn-haze mt-5 w-full !bg-white lg:!hidden">See all services</Link>
+          <div className="mt-6 hidden divide-y divide-border border-y border-border lg:block">
+            <Link to="/services" search={{ format: 'virtual' }} className="flex min-h-16 items-center gap-4 py-3 font-heading text-lg font-semibold"><Video className="size-6 shrink-0 text-pine" /><span className="flex-1">Meet by video from home</span><ChevronRight className="size-5 text-cobalt" /></Link>
+            <Link to="/coverage" className="flex min-h-16 items-center gap-4 py-3 font-heading text-lg font-semibold"><ShieldCheck className="size-6 shrink-0 text-pine" /><span className="flex-1">Check my coverage</span><ChevronRight className="size-5 text-cobalt" /></Link>
+            <Link to="/services" className="flex min-h-16 items-center gap-4 py-3 font-heading text-lg font-semibold"><HandHeart className="size-6 shrink-0 text-pine" /><span className="flex-1">See all services</span><ChevronRight className="size-5 text-cobalt" /></Link>
+          </div>
+        </Section>
 
-          {/* Solution Preview Card */}
-          <div className="bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#006837] bg-[#E8F8F0] px-3 py-1 rounded-full inline-block mb-2">
-                  Matched Care Pathway
+        {/* Measuring, not guessing: two things to try */}
+        <section className="surface-night -mx-3 mt-14 rounded-sheet px-5 pb-5 pt-9 text-white sm:mx-0 sm:px-10 lg:mt-24 lg:py-16">
+          <h2 className="max-w-xl text-[1.75rem] font-bold leading-[1.06] tracking-[-0.018em] sm:text-[2.625rem] sm:leading-[1.02]">We measure your health instead of guessing</h2>
+          <div className="mt-6 max-w-md">
+            <Segmented dark label="Technology" value={tech} onChange={setTech} options={[{ value: 'brain', label: 'Brain training' }, { value: 'scan', label: '3-minute scan' }]} />
+          </div>
+          {tech === 'brain' ? (
+            <div className="mt-6">
+              <p className="mb-6 max-w-2xl text-[1.0625rem] leading-relaxed text-blue-100">You watch a movie while small sensors listen to your brainwaves. When your brain is calm and focused, the screen stays clear. When it races, the picture fades. Try it.</p>
+              <CalmDemo />
+              <Link to="/services/$serviceId" params={{ serviceId: 'braincore' }} className="btn btn-sprout mt-6 w-full sm:w-auto">How BrainCore works</Link>
+            </div>
+          ) : (
+            <div className="mt-6">
+              <p className="mb-6 max-w-2xl text-[1.0625rem] leading-relaxed text-blue-100">Rest your hands and feet on smooth metal plates for about three minutes. No needles, no blood tests, and your clinician explains the results on the spot.</p>
+              <ScanDemo />
+              <Link to="/services/$serviceId" params={{ serviceId: 'esteck' }} className="btn btn-sprout mt-8 w-full sm:w-auto">About the ES Teck scan</Link>
+            </div>
+          )}
+        </section>
+
+        <Section title="One problem rarely stays in one place" intro="Pick a part of you to see where its signals go.">
+          <SystemsMap />
+        </Section>
+
+        {founder && (
+          <section className="relative mt-14 items-end overflow-hidden max-lg:-mx-3 max-lg:flex max-lg:min-h-[34rem] max-lg:rounded-sheet max-lg:text-white sm:max-lg:mx-0 lg:mt-24 lg:flex lg:items-center lg:gap-10">
+            <img src="/images/team/jennifer.png" alt="Jennifer Anthony, founder and clinical director" width={504} height={474} loading="lazy" decoding="async" className="object-cover object-top max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:w-full lg:aspect-square lg:w-96 lg:shrink-0 lg:rounded-sheet" />
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-night from-25% via-night/75 via-55% to-transparent lg:hidden" />
+            <figure className="relative max-lg:p-6">
+              <blockquote className="font-heading text-2xl font-semibold leading-[1.16] tracking-[-0.015em] lg:text-[2.25rem] lg:leading-[1.1] lg:text-cobalt">“When you treat the root cause instead of just covering up symptoms, you can finally feel like yourself again.”</blockquote>
+              <figcaption className="mt-5 flex items-center justify-between gap-4 text-[0.9375rem] text-white/75 lg:justify-start lg:gap-8 lg:text-base lg:text-muted-foreground">
+                <span><span className="font-semibold text-white lg:text-foreground">Jennifer Anthony, PhD, RP</span><br />Founder and clinical director</span>
+                <Link to="/about/$personId" params={{ personId: founder.id }} className="btn btn-haze btn-sm max-lg:!bg-white/20 max-lg:!text-white">Meet Jennifer</Link>
+              </figcaption>
+            </figure>
+          </section>
+        )}
+
+        <Section title="Meet your team" intro={`${PRACTITIONERS.length} practitioners who compare notes, so you never repeat your story twice.`}>
+          <div className="swipe lg:!mx-0 lg:!px-0">
+            {PRACTITIONERS.filter((p) => !p.isDirector).map((p) => (
+              <Link key={p.id} to="/about/$personId" params={{ personId: p.id }} className="relative block w-[min(62vw,14rem)] overflow-hidden rounded-panel text-left lg:w-[14rem] lg:rounded-none">
+                <Portrait person={p} className="aspect-[3/4] w-full rounded-panel lg:aspect-[4/5] lg:rounded-sheet" />
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/90 to-transparent lg:hidden" />
+                <span className="max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:p-4 max-lg:text-white">
+                  <span className="block font-heading text-lg font-semibold leading-tight lg:mt-3 lg:text-xl">{p.name}</span>
+                  <span className="mt-0.5 block text-[0.9375rem] leading-snug text-white/80 lg:text-base lg:text-muted-foreground">{p.role.split(/,| \(| &/)[0]}</span>
                 </span>
-                <h3 className="font-heading text-2xl font-extrabold text-[#0033A0]">
-                  {activeSolution.title}
-                </h3>
-                <div className="text-xs font-bold text-slate-600 mt-1">
-                  Led by: {activeSolution.specialist}
-                </div>
-              </div>
+              </Link>
+            ))}
+            <Link to="/about" className="surface flex aspect-[3/4] w-[min(62vw,14rem)] flex-col justify-between rounded-panel p-5 text-white lg:aspect-[4/5] lg:w-[14rem] lg:rounded-sheet">
+              <Users className="size-9" />
+              <span className="font-heading text-[1.625rem] font-bold leading-[1.02]">See the whole team</span>
+            </Link>
+          </div>
+        </Section>
 
-              <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                {activeSolution.description}
-              </p>
+        <Section title="How care works here" intro="No doctor’s referral needed to start.">
+          <ol className="swipe lg:!mx-0 lg:!grid lg:grid-cols-4 lg:!gap-6 lg:!overflow-visible lg:!px-0">
+            {JOURNEY.map((s, i) => (
+              <li key={s.title} className="relative max-lg:flex max-lg:min-h-52 max-lg:w-64 max-lg:flex-col max-lg:justify-between max-lg:self-stretch max-lg:rounded-panel max-lg:bg-white max-lg:p-5">
+                {i < JOURNEY.length - 1 && <span aria-hidden="true" className="absolute hidden bg-cobalt/20 lg:block lg:left-12 lg:top-[1.1875rem] lg:h-0.5 lg:w-[calc(100%-2.25rem)]" />}
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-haze font-heading text-lg font-semibold text-foreground lg:bg-cobalt lg:text-white">{i + 1}</span>
+                <div className="mt-4"><h3 className="text-xl font-semibold leading-tight">{s.title}</h3><p className="mt-1 text-base leading-relaxed text-muted-foreground">{s.text}</p></div>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
-              <div className="space-y-2 pt-2">
-                {activeSolution.deliverables.map((item, i) => (
-                  <div key={i} className="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
-                    <CheckCircle2 className="w-4 h-4 text-[#00A651] shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
+        <Section title="For families and friends">
+          <div className="grid gap-3.5 sm:grid-cols-[1.4fr_1fr]">
+            <Link to="/youth-focus" className="art-cobalt relative block min-h-[27rem] overflow-hidden rounded-sheet text-white">
+              <ServiceArt id="youth" closer={0.85} insets={{ top: 20, bottom: 140 }} className="absolute inset-0" />
+              <span aria-hidden="true" className="art-fade absolute inset-x-0 bottom-0 h-3/5" />
+              <span className="absolute inset-x-0 bottom-0 p-6"><span className="block max-w-md font-heading text-[1.75rem] font-bold leading-[1.02] tracking-[-0.015em]">Is endless scrolling stealing your child’s focus?</span><span className="mt-2 block max-w-md text-base leading-snug text-blue-50">Drug-free brain training and teen counselling to rebuild attention, sleep and calm.</span></span>
+            </Link>
+            <Link to="/referral" className="flex flex-col justify-between gap-10 rounded-sheet bg-sprout p-6 text-[#003a1f]">
+              <Gift className="size-10 text-pine" />
+              <span><span className="block font-heading text-[1.75rem] font-bold leading-[1.02] tracking-[-0.015em]">Invite a friend, earn 100 points</span><span className="mt-2 block text-base leading-snug">Redeem for $25 to $150 in clinic credit and gift cards.</span></span>
+            </Link>
+          </div>
+        </Section>
+
+        <Section title="Good to know">
+          <Accordion items={CLINIC_FAQS} openFirst />
+        </Section>
+
+        <Section title="Find us in Brampton" className="max-lg:hidden">
+          <div className="rounded-panel bg-white p-6 sm:flex sm:items-end sm:justify-between sm:gap-8">
+            <div className="text-base leading-relaxed">
+              <p className="font-heading text-2xl font-semibold leading-tight text-cobalt">{CLINIC_INFO.address}</p>
+              <p className="mt-2 text-muted-foreground">Second floor with elevator access and free visitor parking.</p>
+              <p className="mt-3">Monday to Friday, 8:30 AM to 7:30 PM<br />Saturday, 9:00 AM to 4:00 PM</p>
             </div>
-
-            <div className="lg:col-span-4 bg-white rounded-xl p-6 border border-slate-200/80 text-center space-y-3 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                Ready to Start?
-              </span>
-              <div className="text-xs text-slate-600">
-                Book a consultation for this symptom in Brampton.
-              </div>
-              <button
-                onClick={() => onNavigate(`/book?${new URLSearchParams({ category: activeSolution.categoryToBook, concern: selectedIssue }).toString()}`)}
-                className="btn-pill-leaf w-full justify-center text-xs py-3 shadow-md cursor-pointer"
-              >
-                <span>Book for This Concern</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-              <div className="text-[11px] text-slate-400">
-                Direct insurance billing available
-              </div>
+            <div className="mt-5 flex shrink-0 gap-2.5 sm:mt-0">
+              <Link to="/areas-served" className="btn btn-haze flex-1 whitespace-nowrap">Drive times</Link>
+              <Link to="/contact" className="btn btn-pine flex-1 whitespace-nowrap">Plan a visit</Link>
             </div>
           </div>
-        </div>
-      </section>
+        </Section>
+      </div>
 
-      {/* 4 Core Pillars in Plain English */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#006837] mb-2 block">
-            Our Specialties
-          </span>
-          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0033A0]">
-            Four ways we help you heal.
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Tile 1 */}
-          <div 
-            onClick={() => onNavigate('/services')}
-            className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-xs hover:border-[#0033A0]/40 transition cursor-pointer flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#0033A0]/10 text-[#0033A0] flex items-center justify-center mb-5">
-                <BrainCircuit className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-extrabold text-lg text-[#0033A0] mb-1.5">
-                Brain Training
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed font-normal">
-                Drug-free brainwave sessions for ADHD, anxiety, panic, sleep troubles, and concussions.
-              </p>
-            </div>
-            <div className="text-xs font-bold text-[#0033A0] mt-6 flex items-center gap-1">
-              Learn More <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          {/* Tile 2 */}
-          <div 
-            onClick={() => onNavigate('/services')}
-            className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-xs hover:border-[#006837]/40 transition cursor-pointer flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#006837]/10 text-[#006837] flex items-center justify-center mb-5">
-                <HeartHandshake className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-extrabold text-lg text-[#006837] mb-1.5">
-                Counseling & Therapy
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed font-normal">
-                Compassionate talk therapy and EMDR trauma recovery with hospital-trained counselors.
-              </p>
-            </div>
-            <div className="text-xs font-bold text-[#006837] mt-6 flex items-center gap-1">
-              Learn More <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          {/* Tile 3 */}
-          <div 
-            onClick={() => onNavigate('/services')}
-            className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-xs hover:border-blue-400 transition cursor-pointer flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#0033A0] flex items-center justify-center mb-5">
-                <Activity className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-extrabold text-lg text-[#0033A0] mb-1.5">
-                Spine, Rehab & Massage
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed font-normal">
-                Chiropractic adjustments, osteopathic alignment, deep tissue massage, and custom orthotics.
-              </p>
-            </div>
-            <div className="text-xs font-bold text-[#0033A0] mt-6 flex items-center gap-1">
-              Learn More <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          {/* Tile 4 */}
-          <div 
-            onClick={() => onNavigate('/programs/balance')}
-            className="bg-white rounded-3xl p-7 border border-[#00A651]/30 shadow-xs hover:border-[#00A651] transition cursor-pointer flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#E8F8F0] text-[#006837] flex items-center justify-center mb-5">
-                <Salad className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-extrabold text-lg text-[#006837] mb-1.5">
-                12-Week Gut Reset
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed font-normal">
-                Stop stomach bloating, discover trigger foods, and rebuild gut health with private coaching.
-              </p>
-            </div>
-            <div className="text-xs font-bold text-[#006837] mt-6 flex items-center gap-1">
-              Learn More <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Health Matrix */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <InteractiveHealthMatrix onBook={() => onNavigate('/book')} />
-      </section>
-
-      {/* Live Brainwave Visualizer */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <BrainwaveVisualizer onBook={() => onNavigate('/book')} />
-      </section>
-
-      {/* Photo Split: Drug-Free Care */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-6 p-8 sm:p-14 space-y-5">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#006837] block">
-              Drug-Free Care
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0033A0] leading-tight">
-              Watch a movie. Train your brain.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-              You recline comfortably watching a movie or listening to audio while gentle sensors monitor your natural brainwaves. When your brain is relaxed and focused, the screen stays clear. Over 20 to 30 sessions, your brain naturally learns how to calm down and focus on its own.
-            </p>
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
-                <Check className="w-4 h-4 text-[#00A651]" />
-                <span>100% drug-free, painless, and relaxing</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
-                <Check className="w-4 h-4 text-[#00A651]" />
-                <span>Sessions last 30 to 45 minutes</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
-                <Check className="w-4 h-4 text-[#00A651]" />
-                <span>See before-and-after proof on screen</span>
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigate('/book')}
-              className="btn-pill-leaf text-xs py-3 px-7 mt-4 cursor-pointer"
-            >
-              <span>Schedule Brain Training</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="lg:col-span-6 h-full min-h-[340px]">
-            <img
-              width={600} height={600} decoding="async" src="/images/neurofeedback_session_1791561964712.jpg" loading="lazy"
-              alt="BrainCore neurofeedback session in luxury suite"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 4-Phase Care Journey */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <CareJourneyTimeline onNavigateToBook={() => onNavigate('/book')} />
-      </section>
-
-      {/* Diagnostic Technologies Showcase */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <DiagnosticTechShowcase onNavigateToBook={() => onNavigate('/book')} />
-      </section>
-
-      {/* Founder Spotlight: Jennifer Anthony */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-slate-50 rounded-3xl border border-slate-200/80 p-8 sm:p-12 mb-10 flex flex-col md:flex-row items-center gap-8">
-          <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden shadow-md shrink-0 border-2 border-white">
-            <img
-              width={600} height={600} decoding="async" src="/images/team/jennifer.png" loading="lazy"
-              alt="Jennifer Anthony, Founder & Clinical Director"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="space-y-3 max-w-2xl text-center md:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#006837] bg-emerald-100/60 px-3 py-0.5 rounded-full inline-block">
-              Founder & Clinical Director
-            </span>
-            <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0033A0]">
-              Jennifer Anthony, PhD, RP
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              &ldquo;True health connects your physical body, mental health, brain, and digestion under one roof. When you treat the root cause instead of just covering up symptoms, you can finally feel like yourself again.&rdquo;
-            </p>
-            <div className="pt-1 flex items-center justify-center md:justify-start gap-4 text-xs font-semibold text-[#0033A0]">
-              <span>Therapy · Trauma Recovery · Gut Health</span>
-              <span>·</span>
-              <button
-                onClick={() => onNavigate('/about')}
-                className="hover:underline font-bold"
-              >
-                Meet All 8 Specialists →
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 4 Team Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {PRACTITIONERS.slice(0, 4).map((p) => (
-            <div
-              key={p.id}
-              onClick={() => onNavigate('/about')}
-              className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs hover:border-[#0033A0]/30 transition cursor-pointer flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837] bg-[#E8F8F0] px-2.5 py-0.5 rounded-full inline-block mb-3">
-                  {p.department}
-                </span>
-                <h3 className="font-heading font-extrabold text-base text-[#0033A0]">
-                  {p.name}
-                </h3>
-                <div className="text-xs text-slate-500 font-semibold mb-2">
-                  {p.credentials}
-                </div>
-                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal">
-                  {p.role}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 mt-4 text-xs font-bold text-[#0033A0] flex items-center justify-between">
-                <span>View Profile</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* The Balance Program Banner */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#0033A0] to-[#002270] text-white rounded-3xl p-8 sm:p-14 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 max-w-xl text-center lg:text-left">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#00A651] bg-white/10 px-3.5 py-1 rounded-full inline-block">
-              12-Week Gut Reset
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">
-              The Balance Program
-            </h2>
-            <p className="text-sm text-blue-100 leading-relaxed font-normal">
-              Stop daily stomach bloating, heal your digestion, and restore healthy energy with private nutrition coaching and before-and-after body scans.
-            </p>
-            <div className="text-xs text-emerald-300 font-semibold pt-1">
-              Month 1: Calm Bloating · Month 2: Rebuild Gut · Month 3: Add Foods Back
-            </div>
-          </div>
-
-          <div className="bg-white text-slate-900 rounded-2xl p-6 sm:p-8 text-center shrink-0 w-full sm:w-80 shadow-2xl space-y-3">
-            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Complete 12-Week Program
-            </div>
-            <div className="font-heading font-extrabold text-4xl text-[#0033A0]">
-              Personalized Plan
-            </div>
-            <div className="text-[11px] text-slate-500 font-semibold">
-              Includes consultations, coaching & body scans
-            </div>
-            <button
-              onClick={() => onNavigate('/programs/balance')}
-              className="btn-pill-leaf w-full justify-center text-xs py-3 cursor-pointer"
-            >
-              <span>Explore Gut Reset</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Patient Referral Banner */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#E8F8F0] border border-[#00A651]/30 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-center sm:text-left">
-            <div className="w-12 h-12 rounded-2xl bg-[#00A651] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Gift className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="font-heading font-extrabold text-base text-[#0033A0]">
-                Invite a friend. Earn 100 reward points.
-              </h3>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Redeem for $25 to $150 in clinic credits and prepaid gift cards.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => onNavigate('/referral')}
-            className="btn-pill-leaf text-xs py-2.5 px-6 shrink-0 cursor-pointer"
-          >
-            Refer a Friend
-          </button>
-        </div>
-      </section>
-
-      {/* Regional Care & Nearby Service Areas */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#EBF1FF]/70 rounded-3xl border border-blue-200/80 p-8 sm:p-12 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-white px-3.5 py-1 rounded-full text-xs font-bold text-[#0033A0] uppercase tracking-wider mb-2 border border-blue-100 shadow-2xs">
-                <MapPin className="w-3.5 h-3.5 text-[#00A651]" />
-                <span>Regional Care Network</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-heading font-extrabold text-[#0033A0]">
-                Serving Brampton, Mississauga & Nearby Areas
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 max-w-2xl mt-2 leading-relaxed">
-                Centrally located at 178 John Street in Brampton, our collaborative clinic is within a 12 to 20 minute drive for residents across Peel Region and the Greater Toronto Area.
-              </p>
-            </div>
-
-            <button
-              onClick={() => onNavigate('/areas-served')}
-              className="btn-pill-leaf text-xs py-3 px-6 shrink-0 cursor-pointer self-start md:self-auto"
-            >
-              <span>Explore All Areas & Routes</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-heading font-bold text-sm text-[#0033A0]">Brampton</span>
-                <span className="text-[11px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">0 to 10 min</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Downtown Brampton, Peel Village, Bramalea, Springdale, Mount Pleasant & Castlemore. Free on-site parking.
-              </p>
-              <div className="text-[11px] text-[#00A651] font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Home Clinic Location</span>
-              </div>
-            </div>
-
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-heading font-bold text-sm text-[#0033A0]">Mississauga</span>
-                <span className="text-[11px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">15 to 18 min</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Square One, Streetsville, Meadowvale, Hurontario & Malton. Direct route north via Highway 410.
-              </p>
-              <div className="text-[11px] text-[#00A651] font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Neurofeedback & RMT</span>
-              </div>
-            </div>
-
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-heading font-bold text-sm text-[#0033A0]">Caledon & Bolton</span>
-                <span className="text-[11px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">18 to 22 min</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                South along Highway 10 / Hurontario or Airport Road. Drug-free concussion recovery and spinal care.
-              </p>
-              <div className="text-[11px] text-[#00A651] font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Spinal & Joint Rehab</span>
-              </div>
-            </div>
-
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-heading font-bold text-sm text-[#0033A0]">Vaughan & Halton</span>
-                <span className="text-[11px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">18 to 25 min</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Woodbridge, Georgetown, and Halton Hills via Queen Street West / Highway 7 and Highway 407.
-              </p>
-              <div className="text-[11px] text-[#00A651] font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Gut Reset & Psychotherapy</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Brampton Clinic Location & Contact Card */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 max-w-xl text-center lg:text-left">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#006837] mb-1 block">
-              Brampton Clinic
-            </span>
-            <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0033A0]">
-              Unit 204, 178 John Street
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed font-normal">
-              Comfortable 2nd-floor clinic with elevator access and free visitor parking. Serving Brampton, Mississauga, and the Greater Toronto Area.
-            </p>
-            <div className="text-xs text-slate-500 pt-1">
-              Mon to Fri 8:30 AM to 7:30 PM · Sat 9:00 AM to 4:00 PM
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-            <button
-              onClick={() => onNavigate('/book')}
-              className="btn-pill-leaf text-sm px-8 py-3.5 w-full sm:w-auto shadow-md cursor-pointer"
-            >
-              <span>Book an Appointment</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <a
-              href="tel:+19054957748"
-              className="btn-pill-outline text-sm px-7 py-3 w-full sm:w-auto text-center cursor-pointer"
-            >
-              Call (905) 495-7748
-            </a>
-          </div>
-        </div>
-      </section>
     </div>
   );
-};
+}

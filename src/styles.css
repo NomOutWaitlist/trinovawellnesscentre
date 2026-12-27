@@ -62,26 +62,26 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 0.875rem;
+  --background: oklch(0.966 0.012 262);
+  --foreground: oklch(0.235 0.07 264);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.235 0.07 264);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --popover-foreground: oklch(0.235 0.07 264);
+  --primary: oklch(0.378 0.18 262.5);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.932 0.025 262);
+  --secondary-foreground: oklch(0.29 0.13 262);
+  --muted: oklch(0.946 0.018 262);
+  --muted-foreground: oklch(0.47 0.05 264);
+  --accent: oklch(0.932 0.025 262);
+  --accent-foreground: oklch(0.29 0.13 262);
+  --destructive: oklch(0.54 0.2 25);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.895 0.022 262);
+  --input: oklch(0.8 0.035 262);
+  --ring: oklch(0.55 0.17 262);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -143,140 +143,311 @@
   }
 }
 
+/*
+ * Trinova app design tokens.
+ * Cobalt and leaf come from the logo. Pine is the button green (white text passes AA on it;
+ * leaf does not, so leaf is only used for marks and icons). Marigold marks "the sore spot" and
+ * review stars, nothing else.
+ */
 @theme {
-  --font-heading: 'Montserrat', sans-serif;
-  --font-body: 'Open Sans', sans-serif;
+  --font-heading: 'Gabarito', 'Trebuchet MS', sans-serif;
+  --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --color-trinova-blue: #0033A0;
-  --color-trinova-blue-dark: #002270;
-  --color-trinova-blue-light: #EBF1FF;
+  --color-cobalt: #0033a0;
+  --color-night: #001f66;
+  --color-haze: #dfe8fb;
+  --color-leaf: #00a651;
+  --color-pine: #006837;
+  --color-pine-dark: #00532c;
+  --color-sprout: #c6f2d4;
+  --color-marigold: #ffc145;
 
+  /* Names used by the consent, privacy and staff screens. */
+  --color-trinova-blue: #0033a0;
+  --color-trinova-blue-dark: #001f66;
+  --color-trinova-blue-light: #dfe8fb;
   --color-wellness-deep-green: #006837;
-  --color-wellness-deep-green-dark: #004d28;
+  --color-leaf-green: #00a651;
 
-  --color-leaf-green: #00A651;
-  --color-leaf-green-hover: #008f45;
-  --color-leaf-green-light: #E8F8F0;
+  --radius-control: 0.875rem;
+  --radius-panel: 1.375rem;
+  --radius-sheet: 1.875rem;
 }
 
-body {
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #1e293b;
-  background-color: #f8fafc;
+@font-face {
+  font-family: 'Gabarito';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/__l5e/assets-v1/053765f4-3b64-4520-9ca4-ee38ce19d9d5/redesign-gabarito-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/__l5e/assets-v1/d7bc64fd-d7f6-4fe3-86e3-3f73036a4b4a/redesign-figtree-latin-wght-normal.woff2') format('woff2');
 }
 
-h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: 'Montserrat', sans-serif;
+:root {
+  --tabbar: calc(4.25rem + env(safe-area-inset-bottom));
+  --topbar: calc(4rem + env(safe-area-inset-top));
 }
 
-/* Custom primary pill CTA system specified in brand guide */
-.btn-pill-leaf {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-  color: #ffffff;
-  background-color: #00A651;
-  border-radius: 50px;
-  padding: 0.75rem 1.75rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(0, 166, 81, 0.25);
-  cursor: pointer;
-  text-decoration: none;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--topbar) + 1rem);
+  }
+  body {
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  button, summary, [role='button'], select { cursor: pointer; }
+  button, a, summary { touch-action: manipulation; }
+  :focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 2px;
+  }
 }
 
-.btn-pill-leaf:hover {
-  background-color: #008f45;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0, 166, 81, 0.35);
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.375rem;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    transition: background-color 0.15s, transform 0.12s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; }
+  .btn-sm { white-space: nowrap; min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 1rem; }
+  .btn-pine { background: var(--color-pine); color: #fff; }
+  .btn-pine:hover { background: var(--color-pine-dark); }
+  .btn-sprout { background: var(--color-sprout); color: #003a1f; }
+  .btn-sprout:hover { background: #aeeac2; }
+  .btn-haze { background: var(--color-haze); color: var(--color-cobalt); }
+  .btn-haze:hover { background: #cddbf8; }
+  .btn-ghost-light { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45); }
+  .btn-ghost-light:hover { background: rgb(255 255 255 / 0.1); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-foreground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--color-cobalt); color: #fff; }
+
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 1rem;
+    border: 1.5px solid var(--color-input);
+    border-radius: var(--radius-control);
+    background: #fff;
+    color: var(--color-foreground);
+    font-size: 1rem;
+  }
+  .field::placeholder { color: #69779a; }
+  .field:focus { outline: none; border-color: var(--color-cobalt); box-shadow: 0 0 0 3px rgb(0 51 160 / 0.16); }
+
+  /* Horizontal rows that swipe like a native carousel and bleed to the screen edge. */
+  .swipe {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+    align-items: flex-start;
+  }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > * { flex-shrink: 0; scroll-snap-align: start; }
 }
 
-.btn-pill-leaf:active {
-  transform: translateY(0);
-}
-
-.btn-pill-blue {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-  color: #ffffff;
-  background-color: #0033A0;
-  border-radius: 50px;
-  padding: 0.75rem 1.75rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(0, 51, 160, 0.25);
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.btn-pill-blue:hover {
-  background-color: #002270;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0, 51, 160, 0.35);
-}
-
-.btn-pill-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-  color: #0033A0;
-  background-color: #ffffff;
-  border: 2px solid #0033A0;
-  border-radius: 50px;
-  padding: 0.65rem 1.65rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.btn-pill-outline:hover {
-  background-color: #f0f4ff;
-  border-color: #002270;
-  color: #002270;
-}
-
-/* The supplied logo retains its original lettering and colors on every surface. */
-.trinova-logo {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  width: 224px;
-  max-width: 100%;
-}
+/* The supplied logo keeps its original lettering and colours on every surface. */
+.trinova-logo { display: inline-flex; flex-shrink: 0; align-items: center; width: 190px; max-width: 100%; }
 .trinova-logo img { display: block; width: 100%; height: auto; }
-.trinova-logo--sm { width: 168px; }
-.trinova-logo--lg { width: 280px; }
-.trinova-logo--xl { width: 336px; }
-.trinova-logo--on-dark {
-  background: var(--background);
-  padding: 8px 12px;
-  border-radius: 4px;
-}
+.trinova-logo--sm { width: 132px; }
+.trinova-logo--lg { width: 240px; }
+.trinova-logo--xl { width: 300px; }
+.trinova-logo--on-dark { background: #fff; padding: 8px 14px; border-radius: 14px; }
 .trinova-logo--name-only { overflow: hidden; }
 .trinova-logo--name-only img { margin-bottom: -9%; }
 
-/* Restrained clinic presentation, without changing the existing page flows. */
-main .rounded-3xl, main .rounded-2xl { border-radius: 8px; }
-main .shadow-2xl, main .shadow-xl, main .shadow-lg { box-shadow: none; }
-main .tracking-tight, main .tracking-tighter { letter-spacing: 0; }
-.btn-pill-leaf, .btn-pill-blue, .btn-pill-outline {
-  border-radius: 6px;
-  box-shadow: none;
-  font-weight: 600;
+/* Screen changes cross-fade; the bars stay put, as they do in an app. */
+/* Named only while screens change: a permanent name would stop the glass from blurring what is behind it. */
+:root:active-view-transition .app-topbar { view-transition-name: app-topbar; }
+:root:active-view-transition .app-tabbar { view-transition-name: app-tabbar; }
+.app-rail { view-transition-name: app-rail; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+::view-transition-group(service-art) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+::view-transition-old(service-art), ::view-transition-new(service-art) { height: 100%; object-fit: cover; overflow: clip; }
+@media (max-width: 1023px) {
+  html:active-view-transition-type(forward), html:active-view-transition-type(back) {
+    &::view-transition-old(root), &::view-transition-new(root) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); mix-blend-mode: normal; }
+  }
+  html:active-view-transition-type(forward) {
+    &::view-transition-old(root) { animation-name: screen-recede; }
+    &::view-transition-new(root) { animation-name: screen-arrive; }
+  }
+  html:active-view-transition-type(back) {
+    &::view-transition-old(root) { animation-name: screen-arrive; animation-direction: reverse; z-index: 1; }
+    &::view-transition-new(root) { animation-name: screen-recede; animation-direction: reverse; }
+  }
 }
-.btn-pill-leaf:hover, .btn-pill-blue:hover { box-shadow: none; transform: none; }
-.clinic-intro h1 { text-wrap: balance; }
-@media (max-width: 480px) {
-  header .trinova-logo { width: 190px; }
-}
+@keyframes screen-arrive { from { transform: translateX(100%); } }
+@keyframes screen-recede { to { transform: translateX(-28%); filter: brightness(0.82); } }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* ---------- Artwork and deep surfaces ---------- */
+
+/* Flat colour on laptops. On phones the same classes become a lit gradient, see below. */
+.art-cobalt, .surface { --art: #0033a0; }
+.art-night, .surface-night { --art: #001f66; }
+.art-pine { --art: #006837; }
+.art, .art-base, .surface, .surface-night { background-color: var(--art); }
+.art-fade { background: linear-gradient(to top, var(--art) 42%, transparent); }
+.art-rise { background: linear-gradient(to bottom, transparent, var(--art) 6.5rem); }
+
+/* The body-systems picture sits on pale ground on laptops, on the lit gradient on phones. */
+.systems { background: var(--color-haze); }
+
+/* ---------- Phones and small tablets ----------
+ * Laptops keep the look above. Below 1024px the same markup is re-skinned: neutral grounds, deep
+ * surfaces lit from behind the figure, floating glass bars, one lettering family and a bright mint
+ * for actions. Most of it is done by changing the tokens, so new screens pick it up for free.
+ */
+@media (max-width: 1023px) {
+  :root {
+    --font-heading: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+    --background: oklch(0.972 0.004 268);
+    --foreground: oklch(0.19 0.045 270);
+    --muted-foreground: oklch(0.5 0.022 268);
+    --muted: oklch(0.955 0.006 268);
+    --border: oklch(0.925 0.006 268);
+    --input: oklch(0.86 0.012 268);
+    --color-cobalt: #1746e6;
+    --color-night: #060b2a;
+    --color-haze: #eceff7;
+    --color-pine: #00774a;
+    --color-sprout: #c5f8dc;
+    --color-marigold: #ffb757;
+    --mint: #54efa4;
+    --radius-control: 1.125rem;
+    --radius-panel: 1.625rem;
+    --radius-sheet: 2.125rem;
+    --tabbar: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  h1, h2, h3, h4, .font-heading { font-weight: 600; letter-spacing: -0.02em; }
+  h1 { letter-spacing: -0.035em; }
+
+  .art-cobalt, .art-night, .surface, .surface-night { --art: #050b2f; --glow-1: #3a78ff; --glow-2: #1740d6; --glow-3: #0a1f86; }
+  .art-night, .surface-night { --art: #060726; --glow-1: #6a6cff; --glow-2: #3331c9; --glow-3: #171a72; }
+  .art-pine { --art: #011d1a; --glow-1: #22d391; --glow-2: #06865f; --glow-3: #034a3c; }
+  .art, .surface, .surface-night {
+    background: radial-gradient(95% 68% at 50% 40%, var(--glow-1) 0%, var(--glow-2) 32%, var(--glow-3) 62%, var(--art) 100%) var(--art);
+  }
+  .systems { background: radial-gradient(95% 60% at 50% 30%, var(--glow-1) 0%, var(--glow-2) 32%, var(--glow-3) 62%, var(--art) 100%) var(--art); }
+  .surface, .surface-night { background: radial-gradient(130% 120% at 88% -8%, var(--glow-1) 0%, var(--glow-2) 26%, var(--glow-3) 54%, var(--art) 92%) var(--art); }
+  .art-fade { background: linear-gradient(to top, var(--art) 24%, color-mix(in srgb, var(--art) 70%, transparent) 52%, transparent); }
+  .art-rise { background: linear-gradient(to bottom, transparent, var(--art) 7rem); }
+
+  .btn { min-height: 3.375rem; font-weight: 600; letter-spacing: -0.01em; }
+  .btn-sm { min-height: 2.75rem; }
+  .btn-pine, .btn-pine:hover, .btn-sprout, .btn-sprout:hover { background: var(--mint); color: #04231a; }
+  .btn-haze { background: var(--color-haze); color: var(--foreground); }
+  .btn-ghost-light { box-shadow: none; background: rgb(255 255 255 / 0.16); }
+
+  .chip { font-weight: 500; box-shadow: 0 1px 2px rgb(6 11 42 / 0.05); }
+  .chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--foreground); color: #fff; }
+  .field { border-width: 1px; }
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235b6280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+  }
+
+  /* Blue is for links here. Headings, prices and other figures are set in ink. */
+  :is(h1, h2, h3, p, span).text-cobalt { color: var(--foreground); }
+
+  /* Buttons that float at the foot of a screen, and the fade that content scrolls into. */
+  .float-actions > .btn { box-shadow: 0 10px 30px -8px rgb(6 11 42 / 0.32); }
+  .float-actions > .btn-haze { background: #fff; }
+  .float-foot { pointer-events: none; }
+  .foot-fade { background: linear-gradient(to top, var(--background) 30%, transparent); }
+  .float-foot > * { pointer-events: auto; }
+}
+
+/* Glass for bars that float over content. `glass-dark` sits on artwork. */
+.glass, .glass-dark {
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+}
+.glass { background: rgb(255 255 255 / 0.94); box-shadow: 0 0 0 1px rgb(6 11 42 / 0.05), 0 10px 34px -6px rgb(6 11 42 / 0.2); }
+.glass-dark { background: rgb(18 28 86 / 0.42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #fff; }
+  .glass-dark { background: #121c56; }
+}
+
+/* The card over the figure on the home screen. */
+.hero-card { border-radius: var(--radius-sheet); background: #fff; color: var(--foreground); }
+@media (max-width: 1023px) {
+  .hero-card {
+    background: rgb(16 24 84 / 0.55);
+    color: #fff;
+    -webkit-backdrop-filter: blur(26px) saturate(1.6);
+    backdrop-filter: blur(26px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+}
+
+/* A tappable spot on the body. The ring pulses a few times, then rests. */
+.body-dot { position: relative; width: 0.8125rem; height: 0.8125rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / 0.22), 0 0 22px 4px rgb(120 170 255 / 0.8); }
+.body-dot::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid #fff; animation: dot-pulse 1.8s ease-out 4 both; animation-delay: 1.6s; }
+@keyframes dot-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.1); opacity: 0; } }
+
+/* A chosen brainwave is traced once from left to right. */
+.wave-draw { animation: wave-draw 0.9s ease-out both; }
+@keyframes wave-draw { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }
+
+/* Referral points slider: a filled track with a thumb big enough for a finger. */
+.points-slider { appearance: none; height: 2.75rem; background: transparent; cursor: pointer; }
+.points-slider::-webkit-slider-runnable-track { height: 0.625rem; border-radius: 99px; background: linear-gradient(to right, var(--color-sprout) var(--fill), rgb(255 255 255 / 0.2) var(--fill)); }
+.points-slider::-moz-range-track { height: 0.625rem; border-radius: 99px; background: linear-gradient(to right, var(--color-sprout) var(--fill), rgb(255 255 255 / 0.2) var(--fill)); }
+.points-slider::-webkit-slider-thumb { appearance: none; width: 2rem; height: 2rem; margin-top: -0.6875rem; border-radius: 50%; background: #fff; border: 0; }
+.points-slider::-moz-range-thumb { width: 2rem; height: 2rem; border-radius: 50%; background: #fff; border: 0; }

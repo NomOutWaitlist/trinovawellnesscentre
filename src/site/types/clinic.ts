@@ -3,6 +3,8 @@ export interface Practitioner {
   name: string;
   credentials: string;
   role: string;
+  /** The plain job title people search for. */
+  searchRole: string;
   department: 'Leadership' | 'Mental Health' | 'Physical Rehab' | 'Nutrition' | 'Diagnostics';
   bio: string;
   focus: string[];

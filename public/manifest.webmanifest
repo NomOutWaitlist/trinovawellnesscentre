@@ -1,0 +1,23 @@
+{
+  "name": "Trinova Wellness Centre",
+  "short_name": "Trinova",
+  "description": "Book care and meet the team at Trinova Wellness Centre in Brampton.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/__l5e/assets-v1/aeefbc58-5cd8-4a0b-9f12-10b68baa87d1/redesign-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/__l5e/assets-v1/88dfd7c5-f917-4684-9d27-308512442b30/redesign-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
