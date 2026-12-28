@@ -340,6 +340,7 @@ export const OsteopathyLandingPage: React.FC = () => {
             <span>© 2026 {CLINIC_INFO.legalName}, Brampton, Ontario</span>
             <a href="/" className="underline underline-offset-4">trinovacentre.com</a>
             <a href="/privacy" className="underline underline-offset-4">Privacy policy</a>
+            <a href="/legal" className="underline underline-offset-4">Policies and patient forms</a>
             <button type="button" onClick={openCookieSettings} className="underline underline-offset-4">Cookie settings</button>
           </p>
         </div>

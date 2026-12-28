@@ -262,7 +262,7 @@ export function BookPage({ initialCategory, initialPractitioner, initialConcern 
             <Field label="Phone number"><input type="tel" required autoComplete="tel" inputMode="tel" value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} placeholder="(905) 555-0199" className="field" /></Field>
             <Field label="Email"><input type="email" required autoComplete="email" value={patientEmail} onChange={(e) => setPatientEmail(e.target.value)} placeholder="you@example.com" className="field" /></Field>
             <Field label="Preferred practitioner or past care" optional><input type="text" value={priorCareNotes} onChange={(e) => setPriorCareNotes(e.target.value)} placeholder="Someone you’d like to see, or care you’ve had" className="field" /></Field>
-            <Field label="Who referred you?" optional hint="Their reward is credited after you attend your first in-clinic consultation."><input type="text" value={referredBy} onChange={(e) => setReferredBy(e.target.value)} placeholder="Full name or referral code" className="field" /></Field>
+            <Field label="Who referred you?" optional><input type="text" value={referredBy} onChange={(e) => setReferredBy(e.target.value)} placeholder="Full name or referral code" className="field" /></Field>
           </div>
         </form>
       )}

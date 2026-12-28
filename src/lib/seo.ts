@@ -29,7 +29,8 @@ export const PUBLIC_PAGES = {
   '/book': { title: 'Book an Appointment in Brampton | Trinova Wellness Centre', description: 'Request an appointment at Trinova in Brampton in about a minute. Tell us what you need and we will match you with the right practitioner.', name: 'Book an Appointment' },
   '/coverage': { title: 'Check Your Insurance Coverage | Trinova Wellness Centre', description: 'Request an insurance benefits check for any Trinova service in Brampton. Choose your service, insurer and preferred callback time.', name: 'Check My Coverage' },
   '/osteopathy': { title: 'Osteopathy in Brampton, Direct Billing | Trinova Wellness Centre', description: 'Gentle, hands-on osteopathy on John Street in Brampton. Direct billing to most major insurers and no referral needed. Request a free benefits check.', name: 'Osteopathy' },
-  '/referral': { title: 'Refer a Friend & Earn Rewards | Trinova Wellness Centre', description: 'Give a friend or family member a free consultation at Trinova in Brampton, and earn points toward clinic credit and gift cards.', name: 'Refer a Friend' },
+  '/referral': { title: 'Tell a Friend | Trinova Wellness Centre', description: 'Share Trinova’s website or phone number with a friend. They choose whether to contact us for a complimentary consultation. No referral rewards.', name: 'Tell a Friend' },
+  '/legal': { title: 'Policies and Patient Forms | Trinova Wellness Centre', description: 'Read Trinova’s website terms, health information statement, booking policy, accessibility and complaints policy, and patient consent documents.', name: 'Policies and Patient Forms' },
   '/privacy': { title: 'Privacy Policy | Trinova Wellness Centre', description: 'How Trinova Wellness Centre handles appointment requests, analytics, advertising cookies, and your privacy choices.', name: 'Privacy Policy' },
 } as const;
 export type PublicPagePath = keyof typeof PUBLIC_PAGES;

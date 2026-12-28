@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/site/app/AppShell";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { CookieConsent, openCookieSettings } from "@/components/CookieConsent";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -23,7 +24,7 @@ function gtag() {
 }
 var outsideConsentRegions = window.consentAskEverywhere === true ? "denied" : "granted";
 gtag("consent", "default", {
-  analytics_storage: outsideConsentRegions,
+  analytics_storage: "denied",
   ad_storage: outsideConsentRegions,
   ad_user_data: outsideConsentRegions,
   ad_personalization: outsideConsentRegions,
@@ -169,6 +170,7 @@ function RootComponent() {
         <SiteChrome />
       </div>
       <CookieConsent />
+      <GoogleAnalytics />
     </QueryClientProvider>
   );
 }

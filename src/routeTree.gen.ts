@@ -15,6 +15,7 @@ import { Route as AreasServedRouteImport } from './routes/areas-served'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoverageRouteImport } from './routes/coverage'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -26,6 +27,7 @@ import { Route as AboutPersonIdRouteImport } from './routes/about_.$personId'
 import { Route as ProgramsBalanceRouteImport } from './routes/programs.balance'
 import { Route as ServicesServiceIdRouteImport } from './routes/services.$serviceId'
 import { Route as StaffIndexRouteImport } from './routes/staff.index'
+import { Route as StaffLegalRouteImport } from './routes/staff.legal'
 import { Route as StaffLogRouteImport } from './routes/staff.log'
 import { Route as StaffReportsRouteImport } from './routes/staff.reports'
 
@@ -57,6 +59,11 @@ const ContactRoute = ContactRouteImport.update({
 const CoverageRoute = CoverageRouteImport.update({
   id: '/coverage',
   path: '/coverage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OsteopathyRoute = OsteopathyRouteImport.update({
@@ -114,6 +121,11 @@ const StaffIndexRoute = StaffIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StaffRoute,
 } as any)
+const StaffLegalRoute = StaffLegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => StaffRoute,
+} as any)
 const StaffLogRoute = StaffLogRouteImport.update({
   id: '/log',
   path: '/log',
@@ -132,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/coverage': typeof CoverageRoute
+  '/legal': typeof LegalRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -142,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/about/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
+  '/staff/legal': typeof StaffLegalRoute
   '/staff/log': typeof StaffLogRoute
   '/staff/reports': typeof StaffReportsRoute
   '/staff/': typeof StaffIndexRoute
@@ -153,6 +167,7 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/coverage': typeof CoverageRoute
+  '/legal': typeof LegalRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -162,6 +177,7 @@ export interface FileRoutesByTo {
   '/about/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
+  '/staff/legal': typeof StaffLegalRoute
   '/staff/log': typeof StaffLogRoute
   '/staff/reports': typeof StaffReportsRoute
   '/staff': typeof StaffIndexRoute
@@ -174,6 +190,7 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/coverage': typeof CoverageRoute
+  '/legal': typeof LegalRoute
   '/osteopathy': typeof OsteopathyRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -184,6 +201,7 @@ export interface FileRoutesById {
   '/about_/$personId': typeof AboutPersonIdRoute
   '/programs/balance': typeof ProgramsBalanceRoute
   '/services/$serviceId': typeof ServicesServiceIdRoute
+  '/staff/legal': typeof StaffLegalRoute
   '/staff/log': typeof StaffLogRoute
   '/staff/reports': typeof StaffReportsRoute
   '/staff/': typeof StaffIndexRoute
@@ -197,6 +215,7 @@ export interface FileRouteTypes {
     | '/book'
     | '/contact'
     | '/coverage'
+    | '/legal'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
@@ -207,6 +226,7 @@ export interface FileRouteTypes {
     | '/about/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
+    | '/staff/legal'
     | '/staff/log'
     | '/staff/reports'
     | '/staff/'
@@ -218,6 +238,7 @@ export interface FileRouteTypes {
     | '/book'
     | '/contact'
     | '/coverage'
+    | '/legal'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
@@ -227,6 +248,7 @@ export interface FileRouteTypes {
     | '/about/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
+    | '/staff/legal'
     | '/staff/log'
     | '/staff/reports'
     | '/staff'
@@ -238,6 +260,7 @@ export interface FileRouteTypes {
     | '/book'
     | '/contact'
     | '/coverage'
+    | '/legal'
     | '/osteopathy'
     | '/portal'
     | '/privacy'
@@ -248,6 +271,7 @@ export interface FileRouteTypes {
     | '/about_/$personId'
     | '/programs/balance'
     | '/services/$serviceId'
+    | '/staff/legal'
     | '/staff/log'
     | '/staff/reports'
     | '/staff/'
@@ -260,6 +284,7 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
   CoverageRoute: typeof CoverageRoute
+  LegalRoute: typeof LegalRoute
   OsteopathyRoute: typeof OsteopathyRoute
   PortalRoute: typeof PortalRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -313,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/coverage'
       fullPath: '/coverage'
       preLoaderRoute: typeof CoverageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/osteopathy': {
@@ -392,6 +424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffIndexRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/legal': {
+      id: '/staff/legal'
+      path: '/legal'
+      fullPath: '/staff/legal'
+      preLoaderRoute: typeof StaffLegalRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/staff/log': {
       id: '/staff/log'
       path: '/log'
@@ -422,12 +461,14 @@ const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
 )
 
 interface StaffRouteChildren {
+  StaffLegalRoute: typeof StaffLegalRoute
   StaffLogRoute: typeof StaffLogRoute
   StaffReportsRoute: typeof StaffReportsRoute
   StaffIndexRoute: typeof StaffIndexRoute
 }
 
 const StaffRouteChildren: StaffRouteChildren = {
+  StaffLegalRoute: StaffLegalRoute,
   StaffLogRoute: StaffLogRoute,
   StaffReportsRoute: StaffReportsRoute,
   StaffIndexRoute: StaffIndexRoute,
@@ -442,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
   CoverageRoute: CoverageRoute,
+  LegalRoute: LegalRoute,
   OsteopathyRoute: OsteopathyRoute,
   PortalRoute: PortalRoute,
   PrivacyRoute: PrivacyRoute,

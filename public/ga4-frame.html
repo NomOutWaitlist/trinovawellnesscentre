@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Website analytics</title></head><body><script>
+(function () {
+  var initialized = false, id, page, title;
+  window.dataLayer = [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.addEventListener('message', function (event) {
+    if (event.source !== parent || event.origin !== location.origin) return;
+    var data = event.data || {};
+    if (data.type === 'ga4-init' && !initialized && /^G-[A-Z0-9]+$/.test(data.id)) {
+      var url;
+      try { url = new URL(data.page); } catch (_) { return; }
+      if (url.origin !== location.origin || url.search || url.hash || !['/','/about','/areas-served','/privacy','/legal','/referral'].includes(url.pathname)) return;
+      initialized = true; id = data.id; page = url.href; title = data.title;
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      gtag('set', 'developer_id.dZjgwMW', true);
+      gtag('js', new Date());
+      gtag('config', id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: page, page_referrer: '', page_title: title });
+      gtag('event', 'page_view', { send_to: id, page_location: page, page_referrer: '', page_title: title });
+      var script = document.createElement('script');
+      script.defer = true; script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      document.head.appendChild(script);
+    } else if (data.type === 'ga4-click' && initialized) {
+      gtag('event', 'website_click', { send_to: id, page_location: page, page_referrer: '', page_title: title });
+    }
+  });
+})();
+</script></body></html>

@@ -7,9 +7,10 @@ import {
   saveChoices,
   type Purpose,
 } from '@/lib/consent';
+import { getGa4MeasurementId } from '@/lib/google-analytics';
 import { syncMetaPixelConsent, trackMetaPageView } from '@/lib/meta-pixel';
 
-const PURPOSES: Purpose[] = ['analytics', 'advertising'];
+const PURPOSES: Purpose[] = getGa4MeasurementId() ? ['analytics', 'advertising'] : ['advertising'];
 const OPEN_SETTINGS_EVENT = 'trinova-open-cookie-settings';
 
 export function openCookieSettings() {
@@ -158,7 +159,7 @@ export function CookieConsent() {
   }, [isBottomPanelOpen]);
 
   const handleAcceptAll = () => {
-    saveChoices({ analytics: 'granted', advertising: 'granted' });
+    saveChoices({ ...(getGa4MeasurementId() ? { analytics: 'granted' as const } : {}), advertising: 'granted' });
     setShowBanner(false);
     setShowSettings(false);
   };
@@ -171,7 +172,7 @@ export function CookieConsent() {
 
   const handleSaveSettings = () => {
     saveChoices({
-      analytics: gpc ? 'denied' : analyticsOn ? 'granted' : 'denied',
+      ...(getGa4MeasurementId() ? { analytics: gpc ? 'denied' as const : analyticsOn ? 'granted' as const : 'denied' as const } : {}),
       advertising: gpc ? 'denied' : advertisingOn ? 'granted' : 'denied',
     });
     setShowBanner(false);
@@ -190,9 +191,8 @@ export function CookieConsent() {
           Your privacy choices
         </h2>
         <p className="text-sm text-slate-600 leading-relaxed">
-          We count visits without identifying you. If you accept, we also measure clicks and use
-          advertising cookies to measure our ads. This helps us improve the site and measure our
-          advertising.{' '}
+          {getGa4MeasurementId() ? 'If you accept analytics cookies, we measure visits and clicks on eligible pages. ' : ''}
+          If you accept advertising cookies, we use them to measure our ads. This helps us measure our advertising.{' '}
           <Link to="/privacy" className="font-semibold text-trinova-blue underline hover:text-[#002270]">
             Privacy Policy
           </Link>
@@ -277,19 +277,19 @@ export function CookieConsent() {
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Necessary</p>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Required for core site functions. We count visits without identifying you.
+                    Required for core site functions, security, and remembering your privacy choices.
                   </p>
                 </div>
                 <span className="shrink-0 text-xs font-semibold text-slate-500">Always on</span>
               </div>
 
-              <div className="flex items-start justify-between gap-4 py-3.5">
+              {getGa4MeasurementId() && <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>
                   <label htmlFor="consent-analytics" className="text-sm font-semibold text-slate-900">
-                    Analytics, provided by Lovable
+                    Analytics, provided by Google Analytics
                   </label>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Measures clicks and site usage to help us improve the website.
+                    Measures visits and clicks to help us improve the website. In Canada, it runs only if you accept.
                   </p>
                 </div>
                 <input
@@ -301,7 +301,7 @@ export function CookieConsent() {
                   onChange={(e) => setAnalyticsOn(e.target.checked)}
                   className="mt-1 h-4 w-4 accent-[#0033A0] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 />
-              </div>
+              </div>}
 
               <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>

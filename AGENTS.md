@@ -20,3 +20,6 @@
 - Public route heads use src/lib/seo.ts and shared clinic/service data for a single self-referencing canonical and linked JSON-LD graph; never invent ratings, prices, medical credentials, coordinates or content dates.
 - Service detail routes read the same browser-safe service catalog as the services directory, and the services parent renders Outlet for detail paths so search content cannot drift from the displayed service.
 - Private portal and staff paths stay out of the sitemap and emit noindex; crawler restrictions never replace authorization.
+
+- GA4 uses a blank isolated frame on a strict safe-page allowlist, torn down before navigation or consent withdrawal; never attach Google tags to the app document, so automatic events cannot observe sensitive pages.
+- Public legal documents come from the supplied PDF; staff breach-plan text stays in a server-only module and is returned only after the existing staff session is verified.

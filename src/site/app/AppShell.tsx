@@ -26,7 +26,7 @@ const MORE: NavItem[] = [
   { to: '/programs/balance', label: '12-week gut reset', icon: Salad, note: 'The Balance Program' },
   { to: '/youth-focus', label: 'Kids and teens focus', icon: Smartphone, note: 'Screen time, attention and sleep' },
   { to: '/coverage', label: 'Check my coverage', icon: ShieldCheck, note: 'Benefits checks for any service' },
-  { to: '/referral', label: 'Refer a friend', icon: Gift, note: 'Earn points toward clinic credit' },
+  { to: '/referral', label: 'Refer a friend', icon: Gift, note: 'Share the clinic with someone you know' },
   { to: '/contact', label: 'Visit and contact', icon: MapPin, note: 'Hours, parking, directions' },
   { to: '/areas-served', label: 'Areas we serve', icon: RouteIcon, note: 'Drive times across Peel' },
 ];
@@ -205,6 +205,10 @@ function AppFooter() {
         <div className="mt-2 flex flex-wrap items-center gap-x-5">
           <span>© {new Date().getFullYear()} {CLINIC_INFO.legalName}</span>
           <Link to="/privacy" className="py-2 underline underline-offset-4">Privacy policy</Link>
+          <Link to="/legal" className="py-2 underline underline-offset-4">Policies and patient forms</Link>
+          <Link to="/legal" hash="terms" className="py-2 underline underline-offset-4">Website terms</Link>
+          <Link to="/legal" hash="booking-policy" className="py-2 underline underline-offset-4">Booking and cancellation</Link>
+          <Link to="/legal" hash="accessibility" className="py-2 underline underline-offset-4">Accessibility and complaints</Link>
           <button type="button" onClick={openCookieSettings} className="py-2 underline underline-offset-4">Cookie settings</button>
 
         </div>

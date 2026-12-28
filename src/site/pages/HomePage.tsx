@@ -161,7 +161,7 @@ export function HomePage() {
             </Link>
             <Link to="/referral" className="flex flex-col justify-between gap-10 rounded-sheet bg-sprout p-6 text-[#003a1f]">
               <Gift className="size-10 text-pine" />
-              <span><span className="block font-heading text-[1.75rem] font-bold leading-[1.02] tracking-[-0.015em]">Invite a friend, earn 100 points</span><span className="mt-2 block text-base leading-snug">Redeem for $25 to $150 in clinic credit and gift cards.</span></span>
+              <span><span className="block font-heading text-[1.75rem] font-bold leading-[1.02] tracking-[-0.015em]">Tell a friend about Trinova</span><span className="mt-2 block text-base leading-snug">Share our website or phone number. They choose whether to contact us.</span></span>
             </Link>
           </div>
         </Section>
