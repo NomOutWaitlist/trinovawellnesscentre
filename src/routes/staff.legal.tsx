@@ -12,6 +12,6 @@ export const Route = createFileRoute('/staff/legal')({
   component: StaffLegalPage,
 });
 function StaffLegalPage() {
-  const { text } = Route.useLoaderData();
-  return <article className="mx-auto max-w-3xl space-y-6 px-5 py-10"><h1 className="text-3xl font-semibold text-cobalt">Staff legal documents</h1><LegalText text={text} /><Link to="/staff" className="btn btn-haze">Staff access</Link></article>;
+  const { html } = Route.useLoaderData();
+  return <article className="mx-auto max-w-3xl space-y-6 px-5 py-10"><h1 className="text-3xl font-semibold text-cobalt">Staff legal documents</h1><LegalText html={html} /><Link to="/staff" className="btn btn-haze">Staff access</Link></article>;
 }

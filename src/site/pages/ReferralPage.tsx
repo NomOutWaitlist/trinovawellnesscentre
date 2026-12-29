@@ -16,6 +16,6 @@ export function ReferralPage() {
       <p className="break-words">https://trinovacentre.com</p>{copied && <p role="status">Clinic link copied</p>}
     </div>
     <Section title="Complimentary consultation"><p>Anyone may ask for a complimentary consultation of up to 15 minutes. It is a conversation about fit. It does not include assessment or treatment, and it does not oblige them to book.</p><Link to="/book" className="btn btn-pine mt-5">Book a visit</Link></Section>
-    <Section title="Tell a friend terms">{terms?.pages.map((text,i) => <LegalText key={i} text={text} />)}{terms && <a href={terms.pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-cobalt underline">Open Tell a friend terms PDF</a>}</Section>
+    <Section title="Tell a friend terms">{terms && <LegalText html={terms.html} />}</Section>
   </Screen>;
 }

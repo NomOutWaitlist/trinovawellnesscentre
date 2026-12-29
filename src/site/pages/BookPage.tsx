@@ -267,6 +267,8 @@ export function BookPage({ initialCategory, initialPractitioner, initialConcern 
         </form>
       )}
 
+      <p className="mt-6 text-sm text-muted-foreground"><Link to="/privacy" className="text-cobalt underline">Privacy Policy</Link> · <Link to="/legal" hash="booking-policy" className="text-cobalt underline">Booking, fees and cancellation policy</Link></p>
+
       <div className="float-foot foot-fade fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-8 lg:static lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0">
         {errorMsg && <p role="alert" className="mx-auto mb-2.5 max-w-2xl text-[0.9375rem] font-semibold text-destructive max-lg:rounded-panel max-lg:bg-white max-lg:px-4 max-lg:py-3 max-lg:shadow-[0_10px_34px_-6px_rgb(6_11_42/0.2)]">{errorMsg}</p>}
         <div className="float-actions mx-auto flex max-w-2xl gap-2.5">

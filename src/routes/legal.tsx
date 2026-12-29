@@ -10,13 +10,12 @@ function LegalPage() {
       <header className="space-y-3"><h1 className="text-[2.125rem] font-semibold leading-[1.06] text-cobalt sm:text-5xl">Policies and patient forms</h1>
         <p className="text-muted-foreground">Trinova Wellness Centre Inc., Unit 204, 178 John Street, Brampton, Ontario L6W 2Z1.</p>
       </header>
-      <p>Read our policies and patient documents below. The PDFs preserve the supplied wording, tables and signature fields. Patient consent forms are completed with the clinic, not through this website.</p>
+      <p>Read our policies and patient documents below. Patient consent forms are completed with the clinic, not through this website.</p>
       <Link to="/privacy" className="font-semibold text-cobalt underline">Read the current Privacy Policy and cookie choices</Link>
-      <nav aria-label="Legal documents" className="grid gap-2">{LEGAL_DOCUMENTS.filter(d => d.id !== 'privacy').map(d => <a key={d.id} href={`#${d.id}`} className="text-cobalt underline">{d.title}</a>)}</nav>
-      {LEGAL_DOCUMENTS.filter(d => d.id !== 'privacy').map(d => <section id={d.id} key={d.id} className="scroll-mt-28 space-y-4 border-t border-border pt-6">
+      <nav aria-label="Legal documents" className="grid gap-2">{LEGAL_DOCUMENTS.map(d => <a key={d.id} href={`#${d.id}`} className="text-cobalt underline">{d.title}</a>)}</nav>
+      {LEGAL_DOCUMENTS.map(d => <section id={d.id} key={d.id} className="scroll-mt-28 space-y-4 border-t border-border pt-6">
         <h2 className="text-[1.375rem] font-semibold leading-tight">{d.title}</h2>
-        <a href={d.pdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-haze">Open {d.title} PDF</a>
-        <details><summary className="cursor-pointer py-2 font-semibold text-cobalt">Read {d.title}</summary><div className="mt-4 space-y-6">{d.pages.map((text,i) => <LegalText key={i} text={text} />)}</div></details>
+        <LegalText html={d.html} />
       </section>)}
     </article>
   </div>;
